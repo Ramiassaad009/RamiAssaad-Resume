@@ -41,31 +41,38 @@ h1{font-size:clamp(2.9rem,9.2vw,7rem);font-weight:700;font-stretch:75%;line-heig
 .btn.main{background:var(--private);border-color:var(--private);color:var(--ink)}
 .btn.main:hover{background:#ffd877;border-color:#ffd877}
 
-/* career chart */
-.chart{margin-top:clamp(2.25rem,5vw,3.5rem)}
-.chart-head{display:flex;flex-wrap:wrap;gap:.4rem 2rem;justify-content:space-between;align-items:baseline}
-.chart h2{font-size:1.15rem;font-weight:600}
-.legend{display:flex;flex-wrap:wrap;gap:.2rem 1.25rem;font-size:.9rem}
-.key{display:inline-block;text-indent:0;width:.85em;height:.85em;margin-right:.45em;vertical-align:-.06em}
-.private{background:var(--private)}.ingo{background:var(--ingo)}.ngo{background:var(--ngo)}
-.study{background:transparent;box-shadow:inset 0 0 0 2px #fff}
-.plot{position:relative;margin-top:1rem;padding-top:1.9rem}
-.years{position:absolute;inset:0;font-size:.88rem;font-stretch:85%}
-.years span{position:absolute;top:0;bottom:0;left:calc(var(--s)/var(--n)*100%);padding-left:.4rem;border-left:1px solid rgb(255 255 255/.24);color:#d3def7}
-.chart ol{position:relative}
-.row{position:relative;display:block;height:2.1rem;text-decoration:none}
+/* career chart: role and dates on the left, its bar on the right */
+.chart{margin-top:clamp(2.25rem,5vw,3.25rem);--who:21rem;--span:10.5rem}
+.chart-head{display:flex;flex-wrap:wrap;gap:.2rem 2rem;justify-content:space-between;align-items:baseline}
+.chart h2{font-size:1.45rem;font-weight:700;font-stretch:85%}
+.hint{font-size:.95rem;color:#d3def7}
+.plot{position:relative;margin-top:.5rem}
+.years{position:absolute;top:0;bottom:0;right:0;left:calc(var(--who) + var(--span));font-size:.9rem;font-stretch:85%}
+.years span{position:absolute;top:0;bottom:0;left:calc(var(--s)/var(--n)*100%);padding-left:.4rem;border-left:1px solid rgb(255 255 255/.18);color:#d3def7}
+.group{position:relative}
+.group+.group{margin-top:1.1rem}
+.group h3{font-size:1rem;font-weight:600;font-stretch:100%;color:#d3def7;padding:.1rem 0 .35rem}
+.now h3{color:var(--private)}
+.row{display:grid;grid-template-columns:var(--who) var(--span) minmax(0,1fr);align-items:center;min-height:2.9rem;padding:.3rem 0;text-decoration:none;border-top:1px solid rgb(255 255 255/.2);line-height:1.25}
 .row:hover{background:rgb(255 255 255/.1)}
-.bar{position:absolute;top:.45rem;bottom:.45rem;left:calc(var(--s)/var(--n)*100%);width:max(5px,calc((var(--e) - var(--s))/var(--n)*100%));transform-origin:left}
-.tag{position:absolute;top:0;line-height:2.1rem;white-space:nowrap;font-size:.98rem;font-stretch:88%;background:linear-gradient(var(--blue),var(--blue)) center/100% 70% no-repeat;padding:0 .3rem}
-.row:hover .tag{background:none;text-decoration:underline;text-underline-offset:.2em}
-.tag b{font-weight:700}
-.after .tag{left:calc(var(--e)/var(--n)*100% + .35rem)}
-.before .tag{right:calc((1 - var(--s)/var(--n))*100% + .35rem)}
-.hint{margin-top:.9rem;font-size:.92rem;color:#d3def7}
-@media (prefers-reduced-motion:no-preference){
-  .bar{animation:draw .5s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i)*70ms)}
-  @keyframes draw{from{transform:scaleX(0)}}
-}
+.row:hover b{text-decoration:underline;text-underline-offset:.2em}
+.who b,.who span{display:block}
+.who{padding-right:1rem}
+.who b{font-weight:600;font-stretch:94%}
+.who span{font-size:.95rem;color:#d3def7}
+.span{font-size:.95rem;font-stretch:90%}
+.track{position:relative;height:1rem}
+.bar{position:absolute;top:0;bottom:0;left:calc(var(--s)/var(--n)*100%);width:max(6px,calc((var(--e) - var(--s))/var(--n)*100%));background:var(--ingo);transform-origin:left}
+.now .row{min-height:4rem;background:rgb(255 255 255/.09);box-shadow:inset 5px 0 0 var(--private);border-color:transparent}
+.now li+li{margin-top:.35rem}
+.now .row:hover{background:rgb(255 255 255/.17)}
+.now .who{padding-left:1.2rem}
+.now .who b{font-size:1.2rem;font-weight:700;font-stretch:90%}
+.now .who span{font-size:1.05rem;color:#fff}
+.now .span{font-weight:600;color:var(--private)}
+.now .track{height:1.5rem}
+.now .bar{background:var(--private)}
+.study .bar{background:transparent;box-shadow:inset 0 0 0 2px #fff}
 
 /* sections */
 section{padding-top:clamp(3rem,7vw,5rem)}
@@ -82,8 +89,7 @@ strong{font-weight:600}
 .role{display:grid;grid-template-columns:15.5rem minmax(0,1fr);gap:.75rem 3rem;margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--line);scroll-margin-top:1rem}
 .dates{font-weight:600}
 .role .org{color:var(--blue);font-weight:600;line-height:1.4}
-.sector{color:var(--soft);font-size:.97rem;line-height:1.4;margin-top:.25rem;padding-left:1.35em;text-indent:-1.35em}
-.sector .private{background:#f2b01e}.sector .ingo{background:#6f9ff0}.sector .ngo{background:#2fb98f}
+.sector{color:var(--soft);font-size:.97rem;line-height:1.4;margin-top:.25rem}
 .what ul,.entry ul{margin-top:.6rem;max-width:44rem}
 .what li,.entry li{position:relative;padding-left:1.1rem}
 .what li+li,.entry li+li{margin-top:.45rem}
@@ -115,11 +121,16 @@ footer ul{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin-top:1rem}
   .role{gap:.6rem}
   .what{display:contents}
   .what h3{order:-1}
-  .row{height:2.35rem}
-  .tag{font-size:.86rem;font-stretch:75%;line-height:2.35rem}
-  .bar{top:.6rem;bottom:.6rem}
-  .years{font-size:.78rem}
+  .years{left:0;height:1.4rem;bottom:auto;font-size:.8rem}
   .years span{padding-left:.2rem}
+  .plot{padding-top:1.9rem}
+  .row{grid-template-columns:minmax(0,1fr) auto;gap:.1rem .9rem;padding:.6rem 0}
+  .span{font-size:.88rem;text-align:right}
+  .track{grid-column:1/-1;height:.5rem;margin-top:.3rem;background:rgb(255 255 255/.13)}
+  .now .row{box-shadow:none;background:none;border-color:var(--private)}
+  .now .who{padding-left:0}
+  .now .who b{font-size:1.12rem}
+  .now .track{height:.7rem}
 }
 @media print{
   @page{margin:14mm}
@@ -141,31 +152,43 @@ footer ul{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin-top:1rem}
     <div class="intro">
       <h1>Rami Ali Assaad</h1>
       <div class="pitch">
-        <p class="lead">MEAL and data analytics specialist. I design monitoring frameworks, check the data, and build the dashboards that teams use to make decisions.</p>
+        <p class="lead">MEAL and data analytics specialist, now MEAL Lead at Khatib &amp; Alami. I design monitoring frameworks, check the data, and build the dashboards that teams use to make decisions.</p>
         <p class="actions"><a class="btn main" href="Rami_Assaad_Resume.pdf" download>Download CV (PDF)</a><a class="btn" href="mailto:ramiassad009@gmail.com">Email me</a><a class="btn" href="https://www.linkedin.com/in/rami-assaad-050a65140">LinkedIn</a></p>
       </div>
     </div>
     <nav class="chart" aria-labelledby="chart-title" style="--n:96">
       <div class="chart-head">
         <h2 id="chart-title">Career timeline</h2>
-        <ul class="legend"><li><span class="key private"></span>Private sector</li><li><span class="key ingo"></span>International NGO</li><li><span class="key ngo"></span>NGO</li><li><span class="key study"></span>Degree</li></ul>
+        <p class="hint">Select a role to read more about it.</p>
       </div>
       <div class="plot">
       <div class="years" aria-hidden="true"><span style="--s:0">2019</span><span style="--s:12">2020</span><span style="--s:24">2021</span><span style="--s:36">2022</span><span style="--s:48">2023</span><span style="--s:60">2024</span><span style="--s:72">2025</span><span style="--s:84">2026</span></div>
-      <ol>
-      <li><a class="row before" href="#khatib-alami" style="--s:94;--e:96;--i:9" data-now><span class="bar private"></span><span class="tag"><b>MEAL Lead</b> Khatib &amp; Alami<span class="vh">, Nov 2026 to Present, Private sector</span></span></a></li>
-      <li><a class="row before" href="#mentor-arabia" style="--s:90;--e:96;--i:8" data-now><span class="bar ngo"></span><span class="tag"><b>MEAL Consultant</b> Mentor Arabia<span class="vh">, Jul 2026 to Present, NGO</span></span></a></li>
-      <li><a class="row before" href="#idraac" style="--s:90;--e:92;--i:7"><span class="bar ngo"></span><span class="tag"><b>MEAL Consultant</b> IDRAAC<span class="vh">, Jul 2026 to Aug 2026, NGO</span></span></a></li>
-      <li><a class="row before" href="#irc" style="--s:50;--e:94;--i:6"><span class="bar ingo"></span><span class="tag"><b>Senior MEAL Officer</b> IRC<span class="vh">, Mar 2023 to Oct 2026, International NGO</span></span></a></li>
-      <li><a class="row after" href="#acf" style="--s:32;--e:51;--i:5"><span class="bar ingo"></span><span class="tag"><b>MEAL Officer</b> ACF<span class="vh">, Sep 2021 to Mar 2023, International NGO</span></span></a></li>
-      <li><a class="row after" href="#jafra" style="--s:30;--e:33;--i:4"><span class="bar ngo"></span><span class="tag"><b>Senior MEAL Officer</b> Jafra Foundation<span class="vh">, Jul 2021 to Sep 2021, NGO</span></span></a></li>
-      <li><a class="row after" href="#education" style="--s:24;--e:48;--i:3"><span class="bar study"></span><span class="tag"><b>M.S.</b> Arizona State University<span class="vh">, Jan 2021 to Dec 2022, Degree</span></span></a></li>
-      <li><a class="row after" href="#medair" style="--s:21;--e:24;--i:2"><span class="bar ingo"></span><span class="tag"><b>MEAL Assistant</b> Medair<span class="vh">, Oct 2020 to Dec 2020, International NGO</span></span></a></li>
-      <li><a class="row after" href="#al-moasat" style="--s:16;--e:21;--i:1"><span class="bar ngo"></span><span class="tag"><b>M&amp;E Officer</b> Al Moasat<span class="vh">, May 2020 to Sep 2020, NGO</span></span></a></li>
-      <li><a class="row after" href="#cesvi" style="--s:4;--e:16;--i:0"><span class="bar ingo"></span><span class="tag"><b>Project Assistant</b> Cesvi<span class="vh">, May 2019 to Apr 2020, International NGO</span></span></a></li>
-      </ol>
+      <div class="group now">
+        <h3>Current roles</h3>
+        <ol>
+        <li><a class="row" href="#khatib-alami" style="--s:94;--e:96" data-now><span class="who"><b>MEAL Lead &amp; Subject Matter Expert</b> <span>Khatib &amp; Alami</span></span><span class="span">Nov 2026 – Present</span><span class="track"><span class="bar"></span></span></a></li>
+        <li><a class="row" href="#mentor-arabia" style="--s:90;--e:96" data-now><span class="who"><b>MEAL Consultant</b> <span>Mentor Arabia</span></span><span class="span">Jul 2026 – Present</span><span class="track"><span class="bar"></span></span></a></li>
+        </ol>
       </div>
-      <p class="hint">Select a bar to read about that role.</p>
+      <div class="group past">
+        <h3>Previous roles</h3>
+        <ol>
+        <li><a class="row" href="#irc" style="--s:50;--e:94"><span class="who"><b>Senior MEAL Officer</b> <span>International Rescue Committee (IRC)</span></span><span class="span">Mar 2023 – Oct 2026</span><span class="track"><span class="bar"></span></span></a></li>
+        <li><a class="row" href="#idraac" style="--s:90;--e:92"><span class="who"><b>MEAL Consultant</b> <span>IDRAAC</span></span><span class="span">Jul 2026 – Aug 2026</span><span class="track"><span class="bar"></span></span></a></li>
+        <li><a class="row" href="#acf" style="--s:32;--e:51"><span class="who"><b>MEAL Officer</b> <span>Action Against Hunger (ACF)</span></span><span class="span">Sep 2021 – Mar 2023</span><span class="track"><span class="bar"></span></span></a></li>
+        <li><a class="row" href="#jafra" style="--s:30;--e:33"><span class="who"><b>Senior MEAL Officer</b> <span>Jafra Foundation</span></span><span class="span">Jul 2021 – Sep 2021</span><span class="track"><span class="bar"></span></span></a></li>
+        <li><a class="row" href="#medair" style="--s:21;--e:24"><span class="who"><b>MEAL Assistant</b> <span>Medair</span></span><span class="span">Oct 2020 – Dec 2020</span><span class="track"><span class="bar"></span></span></a></li>
+        <li><a class="row" href="#al-moasat" style="--s:16;--e:21"><span class="who"><b>M&amp;E Officer</b> <span>Al Moasat</span></span><span class="span">May 2020 – Sep 2020</span><span class="track"><span class="bar"></span></span></a></li>
+        <li><a class="row" href="#cesvi" style="--s:4;--e:16"><span class="who"><b>Project Assistant</b> <span>Cesvi</span></span><span class="span">May 2019 – Apr 2020</span><span class="track"><span class="bar"></span></span></a></li>
+        </ol>
+      </div>
+      <div class="group study">
+        <h3>Degree</h3>
+        <ol>
+        <li><a class="row" href="#education" style="--s:24;--e:48"><span class="who"><b>M.S. in Program Evaluation &amp; Data Analytics</b> <span>Arizona State University</span></span><span class="span">Jan 2021 – Dec 2022</span><span class="track"><span class="bar"></span></span></a></li>
+        </ol>
+      </div>
+      </div>
     </nav>
   </div>
 </header>
@@ -192,7 +215,7 @@ footer ul{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin-top:1rem}
       <div class="when">
         <p class="dates">Nov 2026 – Present</p>
         <p class="org">Khatib &amp; Alami</p>
-        <p class="sector"><span class="key private"></span>Private sector, MEAL Software Solutions</p>
+        <p class="sector">Private sector, MEAL Software Solutions</p>
       </div>
       <div class="what">
         <h3>MEAL Lead &amp; Subject Matter Expert</h3>
@@ -208,7 +231,7 @@ footer ul{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin-top:1rem}
       <div class="when">
         <p class="dates">Mar 2023 – Oct 2026</p>
         <p class="org">International Rescue Committee (IRC)</p>
-        <p class="sector"><span class="key ingo"></span>International NGO</p>
+        <p class="sector">International NGO</p>
       </div>
       <div class="what">
         <h3>Senior MEAL Officer</h3>
@@ -227,7 +250,7 @@ footer ul{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin-top:1rem}
       <div class="when">
         <p class="dates">Jul 2026 – Present</p>
         <p class="org">Mentor Arabia</p>
-        <p class="sector"><span class="key ngo"></span>NGO</p>
+        <p class="sector">NGO</p>
       </div>
       <div class="what">
         <h3>MEAL Consultant – YEED Project</h3>
@@ -243,7 +266,7 @@ footer ul{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin-top:1rem}
       <div class="when">
         <p class="dates">Jul 2026 – Aug 2026</p>
         <p class="org">IDRAAC</p>
-        <p class="sector"><span class="key ngo"></span>NGO</p>
+        <p class="sector">NGO</p>
       </div>
       <div class="what">
         <h3>MEAL Consultant</h3>
@@ -258,7 +281,7 @@ footer ul{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin-top:1rem}
       <div class="when">
         <p class="dates">Sep 2021 – Mar 2023</p>
         <p class="org">Action Against Hunger (ACF)</p>
-        <p class="sector"><span class="key ingo"></span>International NGO</p>
+        <p class="sector">International NGO</p>
       </div>
       <div class="what">
         <h3>MEAL Officer</h3>
@@ -274,7 +297,7 @@ footer ul{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin-top:1rem}
       <div class="when">
         <p class="dates">Jul 2021 – Sep 2021</p>
         <p class="org">Jafra Foundation for Relief and Youth Development</p>
-        <p class="sector"><span class="key ngo"></span>NGO</p>
+        <p class="sector">NGO</p>
       </div>
       <div class="what">
         <h3>Senior MEAL Officer</h3>
@@ -288,7 +311,7 @@ footer ul{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin-top:1rem}
       <div class="when">
         <p class="dates">Oct 2020 – Dec 2020</p>
         <p class="org">Medair – Emergency Response Project</p>
-        <p class="sector"><span class="key ingo"></span>International NGO</p>
+        <p class="sector">International NGO</p>
       </div>
       <div class="what">
         <h3>MEAL Assistant</h3>
@@ -302,7 +325,7 @@ footer ul{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin-top:1rem}
       <div class="when">
         <p class="dates">May 2020 – Sep 2020</p>
         <p class="org">Al Moasat (Social Relief &amp; Welfare Association)</p>
-        <p class="sector"><span class="key ngo"></span>NGO</p>
+        <p class="sector">NGO</p>
       </div>
       <div class="what">
         <h3>Monitoring &amp; Evaluation Officer</h3>
@@ -315,7 +338,7 @@ footer ul{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin-top:1rem}
       <div class="when">
         <p class="dates">May 2019 – Apr 2020</p>
         <p class="org">Cesvi Foundation Onlus</p>
-        <p class="sector"><span class="key ingo"></span>International NGO</p>
+        <p class="sector">International NGO</p>
       </div>
       <div class="what">
         <h3>Project Assistant (Data Collector, May–Aug 2019)</h3>
