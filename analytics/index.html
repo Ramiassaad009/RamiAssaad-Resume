@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Resume analytics</title>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Instrument Sans";src:url(../assets/instrument-sans.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%;font-display:swap}
+:root{--blue:#1b3a8c;--deep:#142c6c;--ink:#16203a;--soft:#55607a;--line:#d5dceb;--wash:#f3f5fa;--y:#ffc845;--bar:#3f63c4}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--wash);color:var(--ink);font:400 16px/1.5 "Instrument Sans",system-ui,sans-serif}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.wrap{width:min(100% - 2rem,72rem);margin-inline:auto}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* lock screen */
+.lock{min-height:100vh;display:grid;place-items:center;background:var(--blue);color:#fff;padding:2rem 1rem}
+.lock form{width:min(100%,26rem)}
+.lock h1{font-size:clamp(2.2rem,6vw,3.2rem);font-weight:700;font-stretch:78%;line-height:1}
+.lock p{margin-top:.8rem;color:#d3def7}
+.lock label{display:block;margin-top:1.6rem;font-weight:600}
+.lock input[type=password]{display:block;width:100%;margin-top:.4rem;min-height:48px;padding:.6rem .8rem;border:0;font-size:16px;color:var(--ink)}
+.lock .keep{display:flex;gap:.5rem;align-items:center;margin-top:.8rem;font-weight:400}
+.lock button{margin-top:1.2rem;min-height:48px;padding:0 1.4rem;border:0;background:var(--y);color:var(--ink);font-weight:700;cursor:pointer}
+.lock .err{margin-top:1rem;color:#fff;background:#b3261e;padding:.6rem .8rem}
+.lock .err:empty{display:none}
+
+/* dashboard */
+.top{background:var(--blue);color:#fff;padding:1.6rem 0 1.4rem}
+.bar1{display:flex;flex-wrap:wrap;gap:1rem 2rem;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(1.9rem,4vw,2.6rem);font-weight:700;font-stretch:78%;line-height:1}
+.top .sub{margin-top:.35rem;color:#d3def7;font-size:.95rem}
+.ctl{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.seg{display:flex;background:var(--deep);padding:3px}
+.seg button{min-height:40px;padding:0 .9rem;border:0;background:none;color:#d3def7;font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:var(--blue)}
+.ghost{min-height:40px;padding:0 .9rem;border:1.5px solid rgb(255 255 255/.5);background:none;color:#fff;font-weight:600;cursor:pointer}
+.ghost:hover{border-color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin-top:1.4rem;background:rgb(255 255 255/.18)}
+.kpi{background:var(--blue);padding:.9rem 1rem .2rem 0}
+.kpi+.kpi{padding-left:1rem}
+.kpi dt{font-size:.9rem;color:#d3def7}
+.kpi dd{margin:.15rem 0 0;font-size:clamp(1.5rem,3.2vw,2.3rem);font-weight:700;font-stretch:82%;line-height:1.1;overflow-wrap:anywhere}
+.kpi .note{display:block;margin-top:.25rem;font-size:.85rem;font-weight:400;font-stretch:100%;color:#d3def7}
+.up{color:#9ff0c9!important}.down{color:#ffc2bd!important}
+
+main{padding:1.4rem 0 3rem}
+.card{background:#fff;border:1px solid var(--line);padding:1.2rem 1.2rem 1.1rem;margin-top:1rem}
+.card h2{font-size:1.15rem;font-weight:700}
+.card .hint{margin-top:.2rem;color:var(--soft);font-size:.92rem}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1rem}
+.grid .card{margin-top:1rem}
+
+.chart{position:relative;margin-top:1rem}
+.chart svg{display:block;width:100%;overflow:visible}
+.chart .tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;padding:.35rem .55rem;font-size:.85rem;line-height:1.3;white-space:nowrap;transform:translate(-50%,-110%);opacity:0;transition:opacity .12s}
+.chart .tip.on{opacity:1}
+.chart .tip b{display:block;font-size:1rem}
+details{margin-top:.8rem;color:var(--soft);font-size:.92rem}
+summary{cursor:pointer;min-height:32px}
+table{border-collapse:collapse;width:100%;margin-top:.5rem;color:var(--ink)}
+th,td{text-align:left;padding:.3rem .4rem;border-bottom:1px solid var(--line)}
+td:last-child,th:last-child{text-align:right}
+.scroll{max-height:18rem;overflow:auto}
+
+.list{margin-top:.9rem}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.15rem 1rem;padding:.42rem 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.list .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list .ct{font-weight:600;font-variant-numeric:tabular-nums}
+.list .ct small{font-weight:400;color:var(--soft);margin-left:.4rem}
+.list .tr{grid-column:1/-1;height:6px;background:var(--wash)}
+.list .tr i{display:block;height:100%;background:var(--bar);border-radius:0 3px 3px 0}
+.tag{display:inline-block;margin-left:.45rem;padding:0 .4rem;background:var(--y);color:var(--ink);font-size:.75rem;font-weight:700;vertical-align:.1em}
+.empty{margin-top:.9rem;color:var(--soft)}
+
+.maker{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.9rem}
+.maker input{flex:1 1 12rem;min-height:44px;padding:.5rem .7rem;border:1px solid var(--line);font-size:16px}
+.maker button,.copy{min-height:44px;padding:0 1rem;border:0;background:var(--blue);color:#fff;font-weight:600;cursor:pointer}
+.out{display:flex;gap:.5rem;align-items:center;margin-top:.6rem;padding:.5rem .7rem;background:var(--wash);overflow-wrap:anywhere;font-size:.92rem}
+.out:empty{display:none}
+.out code{flex:1}
+.copy{min-height:36px;flex:none}
+.foot{margin-top:1.6rem;color:var(--soft);font-size:.9rem;max-width:48rem}
+.sample{display:inline-block;margin-left:.6rem;padding:.05rem .5rem;background:var(--y);color:var(--ink);font-size:.8rem;font-weight:700;vertical-align:.3em}
+
+@media (max-width:52rem){.grid{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(3){padding-left:0}}
+</style>
+</head>
+<body>
+
+<section class="lock" id="lock">
+  <form id="unlock">
+    <h1>Resume analytics</h1>
+    <p>Enter your passphrase to see who has been visiting your resume.</p>
+    <label for="pass">Passphrase</label>
+    <input id="pass" type="password" autocomplete="current-password" required>
+    <label class="keep"><input id="keep" type="checkbox"> Keep this device unlocked</label>
+    <button type="submit">Open dashboard</button>
+    <p class="err" id="err" role="alert"></p>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <header class="top">
+    <div class="wrap">
+      <div class="bar1">
+        <div>
+          <h1>Resume analytics<span class="sample" id="sample" hidden>Sample data</span></h1>
+          <p class="sub" id="updated"></p>
+        </div>
+        <div class="ctl">
+          <div class="seg" role="group" aria-label="Period">
+            <button type="button" data-r="7" aria-pressed="false">7 days</button>
+            <button type="button" data-r="30" aria-pressed="true">30 days</button>
+            <button type="button" data-r="90" aria-pressed="false">90 days</button>
+            <button type="button" data-r="365" aria-pressed="false">12 months</button>
+          </div>
+          <button class="ghost" type="button" id="refresh">Refresh</button>
+          <button class="ghost" type="button" id="lockbtn">Lock</button>
+        </div>
+      </div>
+      <dl class="kpis" id="kpis"></dl>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <h2 id="daytitle">Visitors per day</h2>
+      <p class="hint">Each person is counted once per visit. Point at a bar to see the exact number.</p>
+      <div class="chart" id="daily"></div>
+      <details><summary>Show the numbers as a table</summary><div class="scroll"><table id="daytable"></table></div></details>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Where visitors came from</h2>
+        <p class="hint">Websites and tagged links that sent people to your resume.</p>
+        <ol class="list" id="toprefs"></ol>
+      </section>
+      <section class="card">
+        <h2>Make a tagged link</h2>
+        <p class="hint">Send each employer its own link, and its visits will show up by name in the list on the left.</p>
+        <form class="maker" id="maker">
+          <label class="vh" for="who">Company or place</label>
+          <input id="who" placeholder="For example: DRC, LinkedIn, UNDP" autocomplete="off">
+          <button type="submit">Make link</button>
+        </form>
+        <div class="out" id="out"></div>
+        <h3 class="vh">Campaigns</h3>
+        <ol class="list" id="campaigns"></ol>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>What time people visit</h2>
+      <p class="hint">Visitors by hour of the day, in Beirut time.</p>
+      <div class="chart" id="hours"></div>
+    </section>
+
+    <div class="grid">
+      <section class="card"><h2>Countries</h2><ol class="list" id="locations"></ol></section>
+      <section class="card"><h2>Screen size</h2><p class="hint">Phones, tablets and computers.</p><ol class="list" id="sizes"></ol></section>
+      <section class="card"><h2>Browsers</h2><ol class="list" id="browsers"></ol></section>
+      <section class="card"><h2>Operating systems</h2><ol class="list" id="systems"></ol></section>
+    </div>
+
+    <p class="foot">GoatCounter counts each person once per visit and forgets them after 8 hours, so someone who comes back on another day counts again. It doesn't record names, email addresses or companies. To know that a company opened your CV, send it a tagged link.</p>
+  </main>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const SITE = 'https://ramiassaad009.github.io/RamiAssaad-Resume/';
+const SOURCES = ['https://raw.githubusercontent.com/Ramiassaad009/RamiAssaad-Resume/main/analytics/data.json', 'data.json'];
+const KEEP = 'resume-analytics-pass';
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const fmtN = n => n.toLocaleString('en');
+let DATA = null, RANGE = '30', pass = '';
+
+/* ---------- unlocking ---------- */
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function load() {
+  for (const url of SOURCES) {
+    try {
+      const r = await fetch(url + '?t=' + Date.now(), { cache: 'no-store' });
+      if (r.ok) return await r.json();
+    } catch (e) {}
+  }
+  return null;
+}
+async function decrypt(box, phrase) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(phrase), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(box.salt), iterations: box.iter, hash: 'SHA-256' },
+    base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(box.iv) }, key, b64(box.data));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+async function open(phrase, quiet) {
+  $('err').textContent = '';
+  const box = window.SAMPLE ? null : await load();
+  if (!window.SAMPLE && !box) {
+    if (!quiet) $('err').textContent = 'There is no data yet. The first update arrives within an hour of adding the two secrets on GitHub, or you can start it now from the Actions tab.';
+    return false;
+  }
+  try {
+    DATA = window.SAMPLE || await decrypt(box, phrase);
+  } catch (e) {
+    if (!quiet) $('err').textContent = 'That passphrase didn’t unlock the data. It must match the DASH_PASSPHRASE secret on GitHub.';
+    return false;
+  }
+  pass = phrase;
+  $('lock').hidden = true; $('app').hidden = false;
+  $('sample').hidden = !window.SAMPLE;
+  render();
+  return true;
+}
+$('unlock').addEventListener('submit', async e => {
+  e.preventDefault();
+  const p = $('pass').value;
+  if (await open(p)) {
+    try { $('keep').checked ? localStorage.setItem(KEEP, p) : localStorage.removeItem(KEEP); } catch (e) {}
+    $('pass').value = '';
+  }
+});
+$('lockbtn').addEventListener('click', () => {
+  try { localStorage.removeItem(KEEP); } catch (e) {}
+  DATA = null; pass = ''; $('app').hidden = true; $('lock').hidden = false; $('pass').focus();
+});
+$('refresh').addEventListener('click', async () => {
+  const b = $('refresh'); b.textContent = 'Refreshing…'; b.disabled = true;
+  await open(pass, true); b.textContent = 'Refresh'; b.disabled = false;
+});
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+  RANGE = b.dataset.r;
+  document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  render();
+}));
+
+/* ---------- helpers ---------- */
+const day = s => new Date(s + 'T00:00:00Z');
+const dLabel = (s, opt) => day(s).toLocaleDateString('en-GB', Object.assign({ day: 'numeric', month: 'short', timeZone: 'UTC' }, opt));
+const ago = iso => {
+  const m = Math.round((Date.now() - new Date(iso)) / 60000);
+  if (m < 2) return 'just now'; if (m < 60) return m + ' minutes ago';
+  const h = Math.round(m / 60); if (h < 24) return h + (h === 1 ? ' hour ago' : ' hours ago');
+  const d = Math.round(h / 24); return d + (d === 1 ? ' day ago' : ' days ago');
+};
+const SOURCE_NAMES = { '': 'Direct (typed or bookmarked)', '(unknown)': 'Direct (typed or bookmarked)' };
+function list(id, rows, total, opts = {}) {
+  const el = $(id);
+  rows = (rows || []).filter(r => r.n > 0).slice(0, opts.max || 8);
+  if (!rows.length) { el.innerHTML = `<li class="empty" style="display:block;border:0">${esc(opts.empty || 'No visits in this period yet.')}</li>`; return; }
+  const top = Math.max(...rows.map(r => r.n));
+  el.innerHTML = rows.map(r => {
+    const name = opts.rename ? opts.rename(r) : r.name;
+    const pct = total ? Math.round(r.n / total * 100) : 0;
+    return `<li><span class="nm" title="${esc(name)}">${esc(name)}${r.kind === 'c' ? '<span class="tag">Tagged link</span>' : ''}</span>` +
+      `<span class="ct">${fmtN(r.n)}<small>${pct}%</small></span><span class="tr"><i style="width:${(r.n / top * 100).toFixed(1)}%"></i></span></li>`;
+  }).join('');
+}
+
+/* ---------- charts ---------- */
+function bars(el, pts, opt) {
+  // pts: [{label, tip, n}]
+  const draw = () => {
+    const W = el.clientWidth || 600, H = opt.h || 220, L = 34, B = 26, T = 10;
+    const max = Math.max(1, ...pts.map(p => p.n));
+    const step = max <= 4 ? 1 : Math.ceil(max / 4);
+    const top = Math.ceil(max / step) * step;
+    const iw = W - L, ih = H - B - T, bw = iw / pts.length, gap = Math.min(2, bw * .25);
+    const y = v => T + ih - v / top * ih;
+    let g = '';
+    for (let v = 0; v <= top; v += step) g += `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="${v ? '#e6eaf3' : '#b9c2d6'}"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#55607a">${v}</text>`;
+    const every = Math.ceil(pts.length / (W < 500 ? 5 : 9));
+    let m = '', lab = '';
+    pts.forEach((p, i) => {
+      const x = L + i * bw, h = y(0) - y(p.n), w = Math.max(1, bw - gap);
+      if (p.n > 0) {
+        const r = Math.min(4, w / 2, h);
+        m += `<path d="M${x},${y(0)} V${y(p.n) + r} q0,-${r} ${r},-${r} H${x + w - r} q${r},0 ${r},${r} V${y(0)} Z" fill="var(--bar)"/>`;
+      }
+      if (i % every === 0 || i === pts.length - 1 && pts.length < 30) lab += `<text x="${x + w / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#55607a">${esc(p.label)}</text>`;
+      m += `<rect class="hit" data-i="${i}" x="${x}" y="${T}" width="${bw}" height="${ih}" fill="transparent"/>`;
+    });
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(opt.label)}">${g}${m}${lab}</svg><div class="tip"></div>`;
+    const tip = el.querySelector('.tip');
+    el.querySelectorAll('.hit').forEach(r => {
+      const show = () => {
+        const p = pts[+r.dataset.i], x = +r.getAttribute('x') + bw / 2;
+        tip.innerHTML = `<b>${fmtN(p.n)} ${p.n === 1 ? 'visitor' : 'visitors'}</b>${esc(p.tip)}`;
+        tip.style.left = Math.max(60, Math.min(W - 60, x)) + 'px'; tip.style.top = Math.max(40, y(p.n)) + 'px';
+        tip.classList.add('on'); r.setAttribute('fill', 'rgba(27,58,140,.07)');
+      };
+      r.addEventListener('pointerenter', show);
+      r.addEventListener('pointerleave', () => { tip.classList.remove('on'); r.setAttribute('fill', 'transparent'); });
+    });
+  };
+  draw();
+  el._ro && el._ro.disconnect();
+  el._ro = new ResizeObserver(() => draw()); el._ro.observe(el);
+}
+
+/* ---------- render ---------- */
+function render() {
+  const r = DATA.ranges[RANGE], all = DATA.ranges['365'], n = +RANGE;
+  $('updated').textContent = 'Visitors to your resume website · updated ' + ago(DATA.updated);
+  // daily series for this range, and the period before it for comparison
+  const series = (all.days || []).slice(-n);
+  const prev = (all.days || []).slice(-2 * n, -n);
+  const sum = a => a.reduce((s, d) => s + d.n, 0);
+  const cur = sum(series), was = sum(prev);
+  let change = '';
+  if (n < 365 && prev.length === n) {
+    if (was === 0) change = cur ? '<span class="note up">new this period</span>' : '<span class="note">same as the period before</span>';
+    else { const p = Math.round((cur - was) / was * 100); change = `<span class="note ${p > 0 ? 'up' : p < 0 ? 'down' : ''}">${p > 0 ? '+' : ''}${p}% vs the ${n} days before</span>`; }
+  }
+  const best = series.reduce((a, d) => d.n > (a ? a.n : 0) ? d : a, null);
+  const firstRef = (r.toprefs || []).find(x => x.n > 0);
+  const firstLoc = (r.locations || []).find(x => x.n > 0);
+  const kp = [
+    ['Visitors', fmtN(r.total || 0), change],
+    ['Busiest day', best ? dLabel(best.day, { weekday: 'short' }) : '–', best ? `<span class="note">${fmtN(best.n)} visitors</span>` : '<span class="note">no visits yet</span>'],
+    ['Top source', firstRef ? esc(SOURCE_NAMES[firstRef.name] || firstRef.name) : '–', firstRef ? `<span class="note">${fmtN(firstRef.n)} visitors</span>` : ''],
+    ['Top country', firstLoc ? esc(firstLoc.name) : '–', firstLoc ? `<span class="note">${fmtN(firstLoc.n)} visitors</span>` : '']
+  ];
+  $('kpis').innerHTML = kp.map(([t, v, s]) => `<div class="kpi"><dt>${t}</dt><dd>${v}${s}</dd></div>`).join('');
+
+  // daily chart (weekly for 12 months)
+  let pts;
+  if (n === 365) {
+    pts = [];
+    for (let i = 0; i < series.length; i += 7) {
+      const w = series.slice(i, i + 7);
+      pts.push({ label: dLabel(w[0].day, { day: undefined, month: 'short' }), tip: 'Week of ' + dLabel(w[0].day, { year: 'numeric' }), n: sum(w) });
+    }
+    $('daytitle').textContent = 'Visitors per week';
+  } else {
+    pts = series.map(d => ({ label: dLabel(d.day), tip: dLabel(d.day, { weekday: 'long', year: 'numeric' }), n: d.n }));
+    $('daytitle').textContent = 'Visitors per day';
+  }
+  bars($('daily'), pts, { label: $('daytitle').textContent, h: 240 });
+  $('daytable').innerHTML = '<thead><tr><th>Date</th><th>Visitors</th></tr></thead><tbody>' +
+    series.slice().reverse().map(d => `<tr><td>${dLabel(d.day, { weekday: 'short', year: 'numeric' })}</td><td>${d.n}</td></tr>`).join('') + '</tbody>';
+
+  // hour of day in Beirut time
+  const hrs = Array(24).fill(0);
+  const fmtH = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Asia/Beirut' });
+  series.forEach(d => (d.h || []).forEach((v, i) => { if (v) { const t = new Date(d.day + 'T' + String(i).padStart(2, '0') + ':00:00Z'); hrs[+fmtH.format(t)] += v; } }));
+  bars($('hours'), hrs.map((v, i) => ({ label: i % 3 ? '' : String(i).padStart(2, '0') + ':00', tip: `${String(i).padStart(2, '0')}:00–${String(i).padStart(2, '0')}:59`, n: v })), { label: 'Visitors by hour of day', h: 180 });
+
+  const T = r.total || 0;
+  list('toprefs', r.toprefs, T, { rename: x => SOURCE_NAMES[x.name] || x.name, empty: 'No visits in this period yet. Share your resume link to start seeing sources.' });
+  list('campaigns', r.campaigns, T, { empty: '' });
+  if (!(r.campaigns || []).some(x => x.n)) $('campaigns').innerHTML = '';
+  list('locations', r.locations, T);
+  list('sizes', r.sizes, T);
+  list('browsers', r.browsers, T);
+  list('systems', r.systems, T);
+}
+
+/* ---------- tagged link maker ---------- */
+$('maker').addEventListener('submit', e => {
+  e.preventDefault();
+  const slug = $('who').value.trim().toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, '-').replace(/^-|-$/g, '');
+  if (!slug) { $('out').textContent = 'Type a company or place first.'; return; }
+  const url = SITE + '?ref=' + encodeURIComponent(slug);
+  $('out').innerHTML = `<code>${esc(url)}</code><button class="copy" type="button">Copy</button>`;
+  $('out').querySelector('.copy').addEventListener('click', async ev => {
+    try { await navigator.clipboard.writeText(url); ev.target.textContent = 'Copied'; }
+    catch (err) { ev.target.textContent = 'Select and copy'; }
+  });
+});
+
+/* ---------- start ---------- */
+let saved = null;
+try { saved = localStorage.getItem(KEEP); } catch (e) {}
+if (window.SAMPLE) open('', true);
+else if (saved) open(saved, true).then(ok => { if (!ok) $('pass').focus(); });
+else $('pass').focus();
+}
+</script>
+</body>
+</html>
