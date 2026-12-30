@@ -415,7 +415,7 @@ function viewFromRanges(n) {
 /* ---------- render ---------- */
 function render() {
   const n = +RANGE;
-  const rowsMode = Array.isArray(DATA.rows) && (DATA.rows.length > 0 || !DATA.export_note);
+  const rowsMode = Array.isArray(DATA.rows) && DATA.rows.length > 0;
   const reset = rowsMode ? resetAt() : 0;
   const v = rowsMode ? viewFromRows(n, reset) : viewFromRanges(n);
   $('updated').textContent = 'Visitors to your resume website, updated ' + ago(DATA.updated);
