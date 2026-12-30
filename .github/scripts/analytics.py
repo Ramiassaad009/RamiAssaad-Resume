@@ -28,10 +28,16 @@ def get(path, **q):
                 time.sleep(0.3)  # GoatCounter allows 4 requests a second
                 return json.load(r)
         except urllib.error.HTTPError as e:
+            if e.code == 404:
+                # GoatCounter answers 404 when a period has no visits yet
+                print(f"No data for {path} ({e.read()[:200]!r})")
+                time.sleep(0.3)
+                return {}
             if e.code == 429:
                 time.sleep(2 + attempt * 2); continue
             if e.code in (401, 403):
                 sys.exit(f"GoatCounter refused the API key ({e.code}). Check that it can read statistics.")
+            print(f"GoatCounter error {e.code} for {path}: {e.read()[:300]!r}")
             raise
     raise RuntimeError(f"Too many retries for {path}")
 
