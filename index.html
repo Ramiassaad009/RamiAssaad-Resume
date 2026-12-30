@@ -14,11 +14,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<script>try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){var c=document.documentElement.classList;c.add('anim');if(sessionStorage.getItem('intro'))c.add('seen');sessionStorage.setItem('intro','1')}}catch(e){}</script>
 <style>
 @font-face{font-family:"Instrument Sans";src:url(assets/instrument-sans.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%;font-display:swap}
 :root{--blue:#1b3a8c;--blue-deep:#142c6c;--ink:#16203a;--soft:#55607a;--line:#d5dceb;--private:#ffc845;--ingo:#a5c8ff;--ngo:#6fe0be}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html{scroll-behavior:smooth;scroll-padding-top:4.5rem;-webkit-text-size-adjust:100%}
 body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.55 "Instrument Sans",system-ui,sans-serif}
 h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}
 ul,ol{list-style:none}
@@ -26,7 +27,7 @@ a{color:inherit}
 a:focus-visible{outline:3px solid var(--private);outline-offset:3px}
 main a:focus-visible{outline-color:var(--blue)}
 .wrap{width:min(100% - 2.5rem,70rem);margin-inline:auto}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.vh{position:absolute;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .skip{position:absolute;left:1rem;top:-4rem;background:#fff;color:var(--blue);padding:.6rem 1rem;z-index:5}
 .skip:focus{top:1rem}
 
@@ -56,10 +57,10 @@ h1{font-size:clamp(2.9rem,9.2vw,7rem);font-weight:700;font-stretch:75%;line-heig
 .row{display:grid;grid-template-columns:var(--who) var(--span) minmax(0,1fr);align-items:center;min-height:2.9rem;padding:.3rem 0;text-decoration:none;border-top:1px solid rgb(255 255 255/.2);line-height:1.25}
 .row:hover{background:rgb(255 255 255/.1)}
 .row:hover b{text-decoration:underline;text-underline-offset:.2em}
-.who b,.who span{display:block}
-.who{padding-right:1rem}
+.who{display:flex;align-items:center;gap:.8rem;padding-right:1rem}
+.wt b,.wt>span{display:block}
 .who b{font-weight:600;font-stretch:94%}
-.who span{font-size:.95rem;color:#d3def7}
+.wt>span{font-size:.95rem;color:#d3def7}
 .span{font-size:.95rem;font-stretch:90%}
 .track{position:relative;height:1rem}
 .bar{position:absolute;top:0;bottom:0;left:calc(var(--s)/var(--n)*100%);width:max(6px,calc((var(--e) - var(--s))/var(--n)*100%));background:var(--ingo);transform-origin:left}
@@ -68,7 +69,7 @@ h1{font-size:clamp(2.9rem,9.2vw,7rem);font-weight:700;font-stretch:75%;line-heig
 .now .row:hover{background:rgb(255 255 255/.17)}
 .now .who{padding-left:1.2rem}
 .now .who b{font-size:1.2rem;font-weight:700;font-stretch:90%}
-.now .who span{font-size:1.05rem;color:#fff}
+.now .wt>span{font-size:1.05rem;color:#fff}
 .now .span{font-weight:600;color:var(--private)}
 .now .track{height:1.5rem}
 .now .bar{background:var(--private)}
@@ -143,14 +144,183 @@ footer ul{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin-top:1rem}
   .role,.entry{break-inside:avoid}
   .role{margin-top:8pt;padding-top:8pt;grid-template-columns:11rem 1fr;gap:1rem}
 }
+
+/* motion */
+main{overflow-x:clip}
+/* logo tiles */
+.lg{flex:none;display:flex;align-items:center;justify-content:center;width:3.4rem;height:2.3rem;padding:.22rem .3rem;background:#fff;border-radius:6px;overflow:hidden}
+.lg img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;min-width:0;min-height:0}
+.mono{color:var(--blue);font-weight:700;font-stretch:78%;font-size:1.05rem;letter-spacing:.02em}
+.now .lg{width:4.4rem;height:2.9rem}
+.lg.big{width:8.2rem;height:4.1rem;padding:.45rem .6rem;margin-bottom:.9rem;box-shadow:0 0 0 1px var(--line);transition:transform .35s cubic-bezier(.3,1.5,.5,1),box-shadow .35s}
+.role:hover .lg.big{transform:translateY(-4px) rotate(-1.5deg);box-shadow:0 0 0 1px var(--line),0 12px 24px -12px rgb(27 58 140/.45)}
+.entry .lg.big{width:12.5rem;margin:0 0 .8rem}
+
+/* organizations strip */
+.orgs{padding-top:clamp(2.5rem,6vw,4rem)}
+.orgs h2{font-size:1.15rem;font-weight:600;font-stretch:100%;letter-spacing:0;color:var(--soft)}
+.marq{display:flex;margin-top:1.1rem;overflow:hidden;border-block:1px solid var(--line);-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.mtrack{display:flex;flex:none;align-items:center;gap:2.6rem;padding:1.1rem 1.3rem}
+.mtrack li{display:flex;align-items:center;gap:.8rem;white-space:nowrap;font-weight:600;font-size:1.05rem}
+.mtrack .lg{width:7.4rem;height:3.6rem;padding:.35rem .5rem;box-shadow:0 0 0 1px var(--line)}
+.mtrack[aria-hidden]{display:none}
+.anim .mtrack[aria-hidden]{display:flex}
+.anim .mtrack{animation:marq 38s linear infinite}
+.marq:hover .mtrack{animation-play-state:paused}
+@keyframes marq{to{transform:translateX(-100%)}}
+html:not(.anim) .mtrack{flex-wrap:wrap;flex:1;row-gap:1rem}
+
+/* statement with words that light up as you scroll */
+.statement{margin-top:1.5rem;max-width:58rem;font-size:clamp(1.55rem,3.3vw,2.6rem);font-weight:600;font-stretch:88%;line-height:1.2;letter-spacing:-.01em;color:var(--blue)}
+.anim .statement .w{opacity:.15;transition:opacity .3s}
+.anim .statement .w.on{opacity:1}
+.about .cols{margin-top:2.2rem}
+
+/* moving words band */
+.kin{margin-top:clamp(3rem,7vw,5rem);overflow:hidden;font-size:clamp(3rem,9.5vw,8.5rem);font-weight:700;font-stretch:75%;line-height:1;letter-spacing:-.02em;white-space:nowrap}
+.kin p{display:flex;gap:.45em;width:max-content}
+.kin p+p{margin-top:.08em}
+.kin span{display:flex;align-items:center;gap:.45em}
+.kin span::after{content:"";width:.22em;height:.22em;background:var(--private)}
+.k1 span:nth-child(odd),.k2 span:nth-child(even){color:var(--blue)}
+.k1 span:nth-child(even),.k2 span:nth-child(odd){color:transparent;-webkit-text-stroke:2px var(--blue)}
+.k2{transform:translateX(-30%)}
+@supports not (-webkit-text-stroke:1px){.kin span{color:var(--blue)!important}}
+
+/* soft light under the pointer on each job card */
+.anim .role{isolation:isolate}
+.anim .role::after{content:"";position:absolute;inset:-.6rem -1rem;z-index:-1;pointer-events:none;background:radial-gradient(22rem circle at var(--mx,50%) var(--my,50%),rgb(27 58 140/.07),transparent 70%);opacity:0;transition:opacity .25s}
+.anim .role.hov::after{opacity:1}
+.prog{position:fixed;top:0;left:0;right:0;height:3px;background:var(--private);transform:scaleX(0);transform-origin:left;z-index:30;pointer-events:none}
+.snav{position:fixed;top:0;left:0;right:0;z-index:20;background:rgb(20 44 108/.94);color:#fff;transform:translateY(-105%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s .35s}
+@supports (backdrop-filter:blur(1px)){.snav{background:rgb(27 58 140/.82);backdrop-filter:blur(12px) saturate(1.4)}}
+.snav.on{transform:none;visibility:visible;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.snav .wrap{display:flex;align-items:center;gap:1.6rem;height:3.6rem}
+.snav .nm{margin-right:auto;font-size:1.3rem;font-weight:700;font-stretch:78%;text-decoration:none;white-space:nowrap}
+.snav ul{display:flex;gap:1.35rem}
+.snav ul a{position:relative;display:block;padding:.35rem 0;font-size:.95rem;text-decoration:none;color:#d3def7}
+.snav ul a:hover,.snav ul a.cur{color:#fff}
+.snav ul a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--private);transform:scaleX(0);transform-origin:left;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.snav ul a:hover::after,.snav ul a.cur::after{transform:scaleX(1)}
+.snav .btn{padding:.5rem .85rem;font-size:.92rem}
+@media (max-width:62rem){.snav ul{display:none}}
+.curtain,.spine{display:none}
+.now .bar::after{content:"";position:absolute;right:-.3rem;top:50%;width:.6rem;height:.6rem;margin-top:-.3rem;border-radius:50%;background:#fff}
+@media (prefers-reduced-motion:reduce){.snav{transition:none}}
+
+/* opening sequence (faster) */
+.wd{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .02em .06em;margin:0 -.02em -.06em}
+.ch{display:inline-block}
+.anim{--t0:.45s}
+.anim.seen{--t0:.05s}
+.anim:not(.seen) .curtain{display:flex;position:fixed;inset:0;z-index:60;align-items:center;justify-content:center;background:var(--private);pointer-events:none;animation:lift .7s cubic-bezier(.76,0,.24,1) .2s forwards}
+.curtain span{color:var(--blue);font-size:clamp(4rem,14vw,9rem);font-weight:700;font-stretch:75%;letter-spacing:-.03em;animation:cin .3s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes lift{to{transform:translateY(-100%);visibility:hidden}}
+@keyframes cin{from{opacity:0;transform:scale(.85)}}
+.anim h1 .ch{animation:rise .8s cubic-bezier(.2,.85,.25,1) backwards;animation-delay:calc(var(--t0) + var(--d)*26ms)}
+@keyframes rise{from{transform:translateY(108%) rotate(8deg)}}
+.anim .lead{animation:blurin .8s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--t0) + .35s)}
+@keyframes blurin{from{opacity:0;filter:blur(10px);transform:translateY(1rem)}}
+.anim .actions .btn{animation:pop .6s cubic-bezier(.3,1.45,.5,1) backwards;animation-delay:calc(var(--t0) + .5s + var(--b,0)*60ms)}
+.anim .actions .btn:nth-child(2){--b:1}.anim .actions .btn:nth-child(3){--b:2}
+@keyframes pop{from{opacity:0;transform:translateY(1rem) scale(.88)}}
+.anim .chart-head,.anim .group h3{animation:fadein .6s ease backwards;animation-delay:calc(var(--t0) + .6s)}
+@keyframes fadein{from{opacity:0}}
+.anim .years span{animation:drop .8s cubic-bezier(.7,0,.2,1) backwards;animation-delay:calc(var(--t0) + .6s + var(--s)*4ms)}
+@keyframes drop{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+.anim .chart .row{animation:slidein .55s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--t0) + .7s + var(--i,0)*45ms)}
+@keyframes slidein{from{opacity:0;transform:translateX(-2.5rem)}}
+.anim .chart .lg{animation:spin .6s cubic-bezier(.3,1.5,.5,1) backwards;animation-delay:calc(var(--t0) + .8s + var(--i,0)*45ms)}
+@keyframes spin{from{transform:scale(.3) rotate(-25deg);opacity:0}}
+.anim .chart .bar{animation:grow .75s cubic-bezier(.7,0,.2,1) backwards;animation-delay:calc(var(--t0) + .9s + var(--i,0)*45ms)}
+@keyframes grow{from{transform:scaleX(0)}}
+.anim .now .bar::before{content:"";position:absolute;right:-.3rem;top:50%;width:.6rem;height:.6rem;margin-top:-.3rem;border-radius:50%;background:#fff;animation:ping 2s cubic-bezier(0,0,.2,1) infinite;animation-delay:calc(var(--t0) + 1.6s)}
+@keyframes ping{75%,100%{transform:scale(3.2);opacity:0}}
+
+/* header and footer light that follows the pointer, and a drifting dot grid */
+.top,footer{position:relative;isolation:isolate;overflow:hidden}
+.anim .top::before,.anim footer::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(38rem circle at var(--mx,70%) var(--my,20%),rgb(255 255 255/.12),transparent 62%);opacity:0;transition:opacity .4s}
+.anim .hov::before{opacity:1}
+.anim .top::after{content:"";position:absolute;inset:-40px;z-index:-2;pointer-events:none;background:radial-gradient(rgb(255 255 255/.16) 1.2px,transparent 1.6px) 0 0/40px 40px;-webkit-mask:linear-gradient(115deg,transparent 30%,#000 75%);mask:linear-gradient(115deg,transparent 30%,#000 75%);animation:drift 30s linear infinite,fadein 1.4s ease backwards;animation-delay:0s,calc(var(--t0) + .3s)}
+@keyframes drift{to{transform:translate(40px,40px)}}
+
+/* buttons: fill sweep on hover */
+.anim .btn{background-image:linear-gradient(#fff,#fff);background-size:0 100%;background-repeat:no-repeat;transition:background-size .3s cubic-bezier(.2,.8,.2,1),color .2s,border-color .2s,transform .2s ease-out}
+.anim .btn:hover{background-color:transparent;background-image:linear-gradient(#fff,#fff);background-size:100% 100%;color:var(--blue);border-color:#fff}
+.anim .btn.main:hover{background-color:var(--private);color:var(--ink)}
+
+/* scroll reveals (the script marks what to reveal, so nothing is hidden without it) */
+.anim [data-r]{transition:opacity .6s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1),clip-path .75s cubic-bezier(.7,0,.2,1),background-size .8s cubic-bezier(.7,0,.2,1);transition-delay:calc(var(--i,0)*55ms)}
+.anim [data-r=up]:not(.in){opacity:0;transform:translateY(2.2rem)}
+.anim [data-r=side]:not(.in){opacity:0;transform:translateX(3rem)}
+.anim [data-r=pop]:not(.in){opacity:0;transform:translateY(1.5rem) scale(.92)}
+.anim section>h2,.anim footer h2{position:relative;padding-bottom:.4em}
+.anim .orgs>h2{padding-bottom:0}
+.anim section>h2::after,.anim footer h2::after{content:"";position:absolute;left:0;bottom:0;width:3.5rem;height:4px;background:var(--private);transform:scaleX(0);transform-origin:left;transition:transform .6s cubic-bezier(.2,.8,.2,1) .35s}
+.anim .orgs>h2::after{display:none}
+.anim [data-r=h]{clip-path:polygon(0 -30%,100% -30%,100% 140%,0 140%)}
+.anim [data-r=h]:not(.in){clip-path:polygon(0 -30%,0 -30%,0 140%,0 140%);transform:translateX(-1.5rem)}
+.anim [data-r=h].in::after{transform:scaleX(1)}
+.anim .role[data-r],.anim .tools>div[data-r]{border-top-color:transparent;background:linear-gradient(var(--line),var(--line)) 0 0/0 1px no-repeat}
+.anim .entry[data-r]{border-top-color:transparent;background:linear-gradient(var(--blue),var(--blue)) 0 0/0 3px no-repeat}
+.anim .role.in,.anim .tools>div.in{background-size:100% 1px}
+.anim .entry.in{background-size:100% 3px}
+.anim .role .when>*,.anim .role .what h3,.anim .role .what li,.anim .entry[data-r]>*,.anim .tools>div[data-r]>*{transition:opacity .55s cubic-bezier(.2,.7,.2,1),transform .65s cubic-bezier(.2,.7,.2,1)}
+.anim .role:not(.in) .when>*{opacity:0;transform:translateX(-2rem)}
+.anim .role:not(.in) .when>.lg{transform:scale(.6) rotate(-8deg)}
+.anim .role:not(.in) .what h3{opacity:0;transform:translateY(1.4rem)}
+.anim .role:not(.in) .what li{opacity:0;transform:translateY(1.1rem)}
+.anim .role.in .when>*{transition-delay:.08s}
+.anim .role.in .when>.lg{transition:opacity .5s,transform .6s cubic-bezier(.3,1.6,.5,1)}
+.anim .role.in .what h3{transition-delay:.14s}
+.anim .role.in .what li{transition-delay:calc(.2s + var(--j,0)*45ms)}
+.anim .role.in:hover .when>.lg{transition-delay:0s}
+.anim .entry:not(.in)>*{opacity:0;transform:translateY(1.4rem)}
+.anim .entry.in>*{transition-delay:calc(.2s + var(--i,0)*90ms)}
+.anim .tools>div:not(.in)>dt{opacity:0;transform:translateX(-1.4rem)}
+.anim .tools>div:not(.in)>dd{opacity:0;transform:translateX(1.4rem)}
+.anim .tools>div.in>*{transition-delay:calc(.15s + var(--i,0)*70ms)}
+
+/* experience: a line fills as you scroll, and each role's marker lights up when the line reaches it */
+@media (min-width:48.01rem){
+  .anim #experience{position:relative}
+  .anim .spine{display:block;position:absolute;left:calc(17rem - 1px);width:2px;background:var(--line)}
+  .anim .spine i{display:block;height:100%;background:linear-gradient(var(--blue),#3f6fe0 60%,var(--private));transform:scaleY(var(--fill,0));transform-origin:top}
+  .anim .role{position:relative}
+  .anim .role::before{content:"";position:absolute;left:calc(17rem - .5rem);top:1.85rem;z-index:1;width:1rem;height:1rem;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px var(--line);transform:scale(.6);transition:box-shadow .35s,transform .4s cubic-bezier(.3,1.7,.5,1)}
+  .anim .role.lit::before{box-shadow:inset 0 0 0 .5rem var(--blue),0 0 0 5px rgb(27 58 140/.14);transform:scale(1)}
+  .anim .role:first-of-type.lit::before{box-shadow:inset 0 0 0 .5rem var(--private),0 0 0 5px rgb(255 200 69/.3)}
+}
+@media (max-width:48rem){
+  .lg.big{width:7rem;height:3.6rem}
+  .who{gap:.6rem}
+  .lg{width:2.9rem;height:2rem}
+  .now .lg{width:3.6rem;height:2.4rem}
+  .kin{font-size:clamp(2.6rem,14vw,4rem)}
+  .kin span:nth-child(n){-webkit-text-stroke-width:1.5px}
+}
+@media print{
+  .prog,.snav,.curtain,.spine,.cur,.kin,.orgs{display:none!important}
+  .anim [data-r],.anim [data-r] *{opacity:1!important;transform:none!important;clip-path:none!important}
+  .anim .statement .w{opacity:1}
+}
 </style>
 </head>
 <body>
 <a class="skip" href="#experience">Skip to experience</a>
-<header class="top">
+<div class="curtain" aria-hidden="true"><span>RA</span></div>
+<div class="prog" aria-hidden="true"></div>
+<nav class="snav" aria-label="Page sections">
+  <div class="wrap">
+    <a class="nm" href="#top">Rami Ali Assaad</a>
+    <ul><li><a href="#profile">Profile</a></li><li><a href="#experience">Experience</a></li><li><a href="#education">Education</a></li><li><a href="#more">Research</a></li><li><a href="#tools">Tools</a></li><li><a href="#contact">Contact</a></li></ul>
+    <a class="btn main" href="Rami_Assaad_Resume.pdf" download>Download CV</a>
+  </div>
+</nav>
+<header class="top" id="top">
   <div class="wrap">
     <div class="intro">
-      <h1>Rami Ali Assaad</h1>
+      <h1><span class="vh">Rami Ali Assaad</span><span aria-hidden="true"><span class="wd"><span class="ch" style="--d:0">R</span><span class="ch" style="--d:1">a</span><span class="ch" style="--d:2">m</span><span class="ch" style="--d:3">i</span></span> <span class="wd"><span class="ch" style="--d:4">A</span><span class="ch" style="--d:5">l</span><span class="ch" style="--d:6">i</span></span> <span class="wd"><span class="ch" style="--d:7">A</span><span class="ch" style="--d:8">s</span><span class="ch" style="--d:9">s</span><span class="ch" style="--d:10">a</span><span class="ch" style="--d:11">a</span><span class="ch" style="--d:12">d</span></span></span></h1>
       <div class="pitch">
         <p class="lead">MEAL and data analytics specialist, now MEAL Lead at Khatib &amp; Alami. I design monitoring frameworks, check the data, and build the dashboards that teams use to make decisions.</p>
         <p class="actions"><a class="btn main" href="Rami_Assaad_Resume.pdf" download>Download CV (PDF)</a><a class="btn" href="mailto:ramiassad009@gmail.com">Email me</a><a class="btn" href="https://www.linkedin.com/in/rami-assaad-050a65140">LinkedIn</a></p>
@@ -166,26 +336,26 @@ footer ul{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin-top:1rem}
       <div class="group now">
         <h3>Current roles</h3>
         <ol>
-        <li><a class="row" href="#khatib-alami" style="--s:94;--e:96" data-now><span class="who"><b>MEAL Lead &amp; Subject Matter Expert</b> <span>Khatib &amp; Alami</span></span><span class="span">Nov 2026 – Present</span><span class="track"><span class="bar"></span></span></a></li>
-        <li><a class="row" href="#mentor-arabia" style="--s:90;--e:96" data-now><span class="who"><b>MEAL Consultant</b> <span>Mentor Arabia</span></span><span class="span">Jul 2026 – Present</span><span class="track"><span class="bar"></span></span></a></li>
+        <li><a class="row" href="#khatib-alami" style="--s:94;--e:96" data-now><span class="who"><span class="lg"><img src="assets/logos/khatib.png" alt="Khatib &amp; Alami logo" decoding="async"></span><span class="wt"><b>MEAL Lead &amp; Subject Matter Expert</b> <span>Khatib &amp; Alami</span></span></span><span class="span">Nov 2026 – Present</span><span class="track"><span class="bar"></span></span></a></li>
+        <li><a class="row" href="#mentor-arabia" style="--s:90;--e:96" data-now><span class="who"><span class="lg"><img src="assets/logos/mentor.png" alt="Mentor Arabia logo" decoding="async"></span><span class="wt"><b>MEAL Consultant</b> <span>Mentor Arabia</span></span></span><span class="span">Jul 2026 – Present</span><span class="track"><span class="bar"></span></span></a></li>
         </ol>
       </div>
       <div class="group past">
         <h3>Previous roles</h3>
         <ol>
-        <li><a class="row" href="#irc" style="--s:50;--e:94"><span class="who"><b>Senior MEAL Officer</b> <span>International Rescue Committee (IRC)</span></span><span class="span">Mar 2023 – Oct 2026</span><span class="track"><span class="bar"></span></span></a></li>
-        <li><a class="row" href="#idraac" style="--s:90;--e:92"><span class="who"><b>MEAL Consultant</b> <span>IDRAAC</span></span><span class="span">Jul 2026 – Aug 2026</span><span class="track"><span class="bar"></span></span></a></li>
-        <li><a class="row" href="#acf" style="--s:32;--e:51"><span class="who"><b>MEAL Officer</b> <span>Action Against Hunger (ACF)</span></span><span class="span">Sep 2021 – Mar 2023</span><span class="track"><span class="bar"></span></span></a></li>
-        <li><a class="row" href="#jafra" style="--s:30;--e:33"><span class="who"><b>Senior MEAL Officer</b> <span>Jafra Foundation</span></span><span class="span">Jul 2021 – Sep 2021</span><span class="track"><span class="bar"></span></span></a></li>
-        <li><a class="row" href="#medair" style="--s:21;--e:24"><span class="who"><b>MEAL Assistant</b> <span>Medair</span></span><span class="span">Oct 2020 – Dec 2020</span><span class="track"><span class="bar"></span></span></a></li>
-        <li><a class="row" href="#al-moasat" style="--s:16;--e:21"><span class="who"><b>M&amp;E Officer</b> <span>Al Moasat</span></span><span class="span">May 2020 – Sep 2020</span><span class="track"><span class="bar"></span></span></a></li>
-        <li><a class="row" href="#cesvi" style="--s:4;--e:16"><span class="who"><b>Project Assistant</b> <span>Cesvi</span></span><span class="span">May 2019 – Apr 2020</span><span class="track"><span class="bar"></span></span></a></li>
+        <li><a class="row" href="#irc" style="--s:50;--e:94"><span class="who"><span class="lg"><img src="assets/logos/irc.png" alt="International Rescue Committee logo" decoding="async"></span><span class="wt"><b>Senior MEAL Officer</b> <span>International Rescue Committee (IRC)</span></span></span><span class="span">Mar 2023 – Oct 2026</span><span class="track"><span class="bar"></span></span></a></li>
+        <li><a class="row" href="#idraac" style="--s:90;--e:92"><span class="who"><span class="lg"><img src="assets/logos/idraac.png" alt="IDRAAC logo" decoding="async"></span><span class="wt"><b>MEAL Consultant</b> <span>IDRAAC</span></span></span><span class="span">Jul 2026 – Aug 2026</span><span class="track"><span class="bar"></span></span></a></li>
+        <li><a class="row" href="#acf" style="--s:32;--e:51"><span class="who"><span class="lg"><img src="assets/logos/acf.png" alt="Action Against Hunger logo" decoding="async"></span><span class="wt"><b>MEAL Officer</b> <span>Action Against Hunger (ACF)</span></span></span><span class="span">Sep 2021 – Mar 2023</span><span class="track"><span class="bar"></span></span></a></li>
+        <li><a class="row" href="#jafra" style="--s:30;--e:33"><span class="who"><span class="lg" style="background:#912120"><img src="assets/logos/jafra.png" alt="Jafra Foundation logo" decoding="async"></span><span class="wt"><b>Senior MEAL Officer</b> <span>Jafra Foundation</span></span></span><span class="span">Jul 2021 – Sep 2021</span><span class="track"><span class="bar"></span></span></a></li>
+        <li><a class="row" href="#medair" style="--s:21;--e:24"><span class="who"><span class="lg"><img src="assets/logos/medair.png" alt="Medair logo" decoding="async"></span><span class="wt"><b>MEAL Assistant</b> <span>Medair</span></span></span><span class="span">Oct 2020 – Dec 2020</span><span class="track"><span class="bar"></span></span></a></li>
+        <li><a class="row" href="#al-moasat" style="--s:16;--e:21"><span class="who"><span class="lg"><span class="mono" aria-label="Al Moasat">AM</span></span><span class="wt"><b>M&amp;E Officer</b> <span>Al Moasat</span></span></span><span class="span">May 2020 – Sep 2020</span><span class="track"><span class="bar"></span></span></a></li>
+        <li><a class="row" href="#cesvi" style="--s:4;--e:16"><span class="who"><span class="lg"><img src="assets/logos/cesvi.png" alt="Cesvi logo" decoding="async"></span><span class="wt"><b>Project Assistant</b> <span>Cesvi</span></span></span><span class="span">May 2019 – Apr 2020</span><span class="track"><span class="bar"></span></span></a></li>
         </ol>
       </div>
       <div class="group study">
         <h3>Degree</h3>
         <ol>
-        <li><a class="row" href="#education" style="--s:24;--e:48"><span class="who"><b>M.S. in Program Evaluation &amp; Data Analytics</b> <span>Arizona State University</span></span><span class="span">Jan 2021 – Dec 2022</span><span class="track"><span class="bar"></span></span></a></li>
+        <li><a class="row" href="#education" style="--s:24;--e:48"><span class="who"><span class="lg"><img src="assets/logos/asu-mark.png" alt="Arizona State University logo" decoding="async"></span><span class="wt"><b>M.S. in Program Evaluation &amp; Data Analytics</b> <span>Arizona State University</span></span></span><span class="span">Jan 2021 – Dec 2022</span><span class="track"><span class="bar"></span></span></a></li>
         </ol>
       </div>
       </div>
@@ -193,12 +363,19 @@ footer ul{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin-top:1rem}
   </div>
 </header>
 <main>
-  <section class="wrap about" aria-labelledby="about-h">
+  <section class="orgs" aria-labelledby="orgs-h">
+    <h2 class="wrap" id="orgs-h">Organizations I’ve worked with</h2>
+    <div class="marq">
+      <ul class="mtrack"><li><span class="lg"><img src="assets/logos/khatib.png" alt="Khatib &amp; Alami logo" decoding="async"></span><span>Khatib & Alami</span></li><li><span class="lg"><img src="assets/logos/irc.png" alt="International Rescue Committee logo" decoding="async"></span><span>International Rescue Committee</span></li><li><span class="lg"><img src="assets/logos/mentor.png" alt="Mentor Arabia logo" decoding="async"></span><span>Mentor Arabia</span></li><li><span class="lg"><img src="assets/logos/idraac.png" alt="IDRAAC logo" decoding="async"></span><span>IDRAAC</span></li><li><span class="lg"><img src="assets/logos/acf.png" alt="Action Against Hunger logo" decoding="async"></span><span>Action Against Hunger</span></li><li><span class="lg" style="background:#912120"><img src="assets/logos/jafra.png" alt="Jafra Foundation logo" decoding="async"></span><span>Jafra Foundation</span></li><li><span class="lg"><img src="assets/logos/medair.png" alt="Medair logo" decoding="async"></span><span>Medair</span></li><li><span class="lg"><span class="mono" aria-label="Al Moasat">AM</span></span><span>Al Moasat</span></li><li><span class="lg"><img src="assets/logos/cesvi.png" alt="Cesvi logo" decoding="async"></span><span>Cesvi</span></li></ul>
+      <ul class="mtrack" aria-hidden="true"><li><span class="lg"><img src="assets/logos/khatib.png" alt="Khatib &amp; Alami logo" decoding="async"></span><span>Khatib & Alami</span></li><li><span class="lg"><img src="assets/logos/irc.png" alt="International Rescue Committee logo" decoding="async"></span><span>International Rescue Committee</span></li><li><span class="lg"><img src="assets/logos/mentor.png" alt="Mentor Arabia logo" decoding="async"></span><span>Mentor Arabia</span></li><li><span class="lg"><img src="assets/logos/idraac.png" alt="IDRAAC logo" decoding="async"></span><span>IDRAAC</span></li><li><span class="lg"><img src="assets/logos/acf.png" alt="Action Against Hunger logo" decoding="async"></span><span>Action Against Hunger</span></li><li><span class="lg" style="background:#912120"><img src="assets/logos/jafra.png" alt="Jafra Foundation logo" decoding="async"></span><span>Jafra Foundation</span></li><li><span class="lg"><img src="assets/logos/medair.png" alt="Medair logo" decoding="async"></span><span>Medair</span></li><li><span class="lg"><span class="mono" aria-label="Al Moasat">AM</span></span><span>Al Moasat</span></li><li><span class="lg"><img src="assets/logos/cesvi.png" alt="Cesvi logo" decoding="async"></span><span>Cesvi</span></li></ul>
+    </div>
+  </section>
+  <section class="wrap about" id="profile" aria-labelledby="about-h">
     <h2 id="about-h">Profile</h2>
+    <p class="statement"><span class="w">Six+</span> <span class="w">years</span> <span class="w">turning</span> <span class="w">program</span> <span class="w">data</span> <span class="w">into</span> <span class="w">decisions</span> <span class="w">for</span> <span class="w">humanitarian</span> <span class="w">and</span> <span class="w">development</span> <span class="w">work</span> <span class="w">in</span> <span class="w">Lebanon,</span> <span class="w">with</span> <span class="w">IRC,</span> <span class="w">Action</span> <span class="w">Against</span> <span class="w">Hunger,</span> <span class="w">Medair,</span> <span class="w">Cesvi</span> <span class="w">and</span> <span class="w">national</span> <span class="w">NGOs.</span></p>
     <div class="cols">
       <ul class="summary">
         <li><strong>M.S. in Program Evaluation and Data Analytics</strong> (Arizona State University, Al Ghurair Foundation scholarship) and <strong>B.S. in Civil &amp; Environmental Engineering</strong> (Beirut Arab University).</li>
-        <li><strong>Six+ years of progressive MEAL experience</strong> across humanitarian and development programs in Lebanon with IRC, Action Against Hunger, Medair, Cesvi and national NGOs, including <strong>World Bank-funded multi-partner projects</strong>.</li>
         <li>Track record in <strong>MEAL frameworks and policies, feedback mechanisms, data quality and donor reporting</strong>, now applied as MEAL Lead for a MEAL software platform.</li>
         <li>Builds <strong>data systems and interactive dashboards</strong> (Excel/VBA, HTML, Google Apps Script) that serve as a single source of truth and turn project data into decisions.</li>
         <li>Experienced in <strong>leading data collection teams, building partner capacity and training staff</strong>.</li>
@@ -209,10 +386,15 @@ footer ul{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin-top:1rem}
       </div>
     </div>
   </section>
+  <div class="kin" aria-hidden="true">
+    <p class="k1"><span>Monitoring</span><span>Evaluation</span><span>Accountability</span><span>Learning</span><span>Monitoring</span><span>Evaluation</span><span>Accountability</span><span>Learning</span><span>Monitoring</span><span>Evaluation</span><span>Accountability</span><span>Learning</span></p>
+    <p class="k2"><span>Data quality</span><span>Dashboards</span><span>Indicators</span><span>Feedback</span><span>Reporting</span><span>Data quality</span><span>Dashboards</span><span>Indicators</span><span>Feedback</span><span>Reporting</span><span>Data quality</span><span>Dashboards</span><span>Indicators</span><span>Feedback</span><span>Reporting</span></p>
+  </div>
   <section class="wrap" id="experience" aria-labelledby="exp-h">
     <h2 id="exp-h">Professional experience</h2>
     <article class="role" id="khatib-alami">
       <div class="when">
+        <span class="lg big"><img src="assets/logos/khatib.png" alt="Khatib &amp; Alami logo" decoding="async"></span>
         <p class="dates">Nov 2026 – Present</p>
         <p class="org">Khatib &amp; Alami</p>
         <p class="sector">Private sector, MEAL Software Solutions</p>
@@ -229,6 +411,7 @@ footer ul{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin-top:1rem}
     </article>
     <article class="role" id="irc">
       <div class="when">
+        <span class="lg big"><img src="assets/logos/irc.png" alt="International Rescue Committee logo" decoding="async"></span>
         <p class="dates">Mar 2023 – Oct 2026</p>
         <p class="org">International Rescue Committee (IRC)</p>
         <p class="sector">International NGO</p>
@@ -248,6 +431,7 @@ footer ul{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin-top:1rem}
     </article>
     <article class="role" id="mentor-arabia">
       <div class="when">
+        <span class="lg big"><img src="assets/logos/mentor.png" alt="Mentor Arabia logo" decoding="async"></span>
         <p class="dates">Jul 2026 – Present</p>
         <p class="org">Mentor Arabia</p>
         <p class="sector">NGO</p>
@@ -264,6 +448,7 @@ footer ul{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin-top:1rem}
     </article>
     <article class="role" id="idraac">
       <div class="when">
+        <span class="lg big"><img src="assets/logos/idraac.png" alt="IDRAAC logo" decoding="async"></span>
         <p class="dates">Jul 2026 – Aug 2026</p>
         <p class="org">IDRAAC</p>
         <p class="sector">NGO</p>
@@ -279,6 +464,7 @@ footer ul{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin-top:1rem}
     </article>
     <article class="role" id="acf">
       <div class="when">
+        <span class="lg big"><img src="assets/logos/acf.png" alt="Action Against Hunger logo" decoding="async"></span>
         <p class="dates">Sep 2021 – Mar 2023</p>
         <p class="org">Action Against Hunger (ACF)</p>
         <p class="sector">International NGO</p>
@@ -295,6 +481,7 @@ footer ul{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin-top:1rem}
     </article>
     <article class="role" id="jafra">
       <div class="when">
+        <span class="lg big" style="background:#912120"><img src="assets/logos/jafra.png" alt="Jafra Foundation logo" decoding="async"></span>
         <p class="dates">Jul 2021 – Sep 2021</p>
         <p class="org">Jafra Foundation for Relief and Youth Development</p>
         <p class="sector">NGO</p>
@@ -309,6 +496,7 @@ footer ul{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin-top:1rem}
     </article>
     <article class="role" id="medair">
       <div class="when">
+        <span class="lg big"><img src="assets/logos/medair.png" alt="Medair logo" decoding="async"></span>
         <p class="dates">Oct 2020 – Dec 2020</p>
         <p class="org">Medair – Emergency Response Project</p>
         <p class="sector">International NGO</p>
@@ -323,6 +511,7 @@ footer ul{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin-top:1rem}
     </article>
     <article class="role" id="al-moasat">
       <div class="when">
+        <span class="lg big"><span class="mono" aria-label="Al Moasat">AM</span></span>
         <p class="dates">May 2020 – Sep 2020</p>
         <p class="org">Al Moasat (Social Relief &amp; Welfare Association)</p>
         <p class="sector">NGO</p>
@@ -336,6 +525,7 @@ footer ul{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin-top:1rem}
     </article>
     <article class="role" id="cesvi">
       <div class="when">
+        <span class="lg big"><img src="assets/logos/cesvi.png" alt="Cesvi logo" decoding="async"></span>
         <p class="dates">May 2019 – Apr 2020</p>
         <p class="org">Cesvi Foundation Onlus</p>
         <p class="sector">International NGO</p>
@@ -348,12 +538,13 @@ footer ul{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin-top:1rem}
         </ul>
       </div>
     </article>
+    <div class="spine" aria-hidden="true"><i></i></div>
   </section>
   <section class="wrap" id="education" aria-labelledby="edu-h">
     <h2 id="edu-h">Education</h2>
     <div class="grid three">
       <article class="entry">
-        <h3>M.S. in Program Evaluation &amp; Data Analytics</h3>
+        <span class="lg big"><img src="assets/logos/asu.png" alt="Arizona State University logo" decoding="async"></span><h3>M.S. in Program Evaluation &amp; Data Analytics</h3>
         <p class="org">Arizona State University</p>
         <p class="dates">Jan 2021 – Dec 2022</p>
         <ul>
@@ -364,7 +555,7 @@ footer ul{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin-top:1rem}
         </ul>
       </article>
       <article class="entry">
-        <h3>B.S. in Civil &amp; Environmental Engineering</h3>
+        <span class="lg big" style="background:#053774"><img src="assets/logos/bau.png" alt="Beirut Arab University logo" decoding="async"></span><h3>B.S. in Civil &amp; Environmental Engineering</h3>
         <p class="org">Beirut Arab University</p>
         <p class="dates">Sep 2014 – Jun 2019</p>
         <ul>
@@ -380,7 +571,7 @@ footer ul{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin-top:1rem}
       </article>
     </div>
   </section>
-  <section class="wrap" aria-labelledby="oth-h">
+  <section class="wrap" id="more" aria-labelledby="oth-h">
     <h2 id="oth-h">Research and internship</h2>
     <div class="grid two">
       <article class="entry">
@@ -403,7 +594,7 @@ footer ul{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin-top:1rem}
       </article>
     </div>
   </section>
-  <section class="wrap" aria-labelledby="tools-h">
+  <section class="wrap" id="tools" aria-labelledby="tools-h">
     <h2 id="tools-h">Tools and languages</h2>
     <dl class="tools">
       <div><dt>Data &amp; Analysis</dt><dd>MS Excel (advanced: PivotTables, slicers, VBA macros), R Statistics, AI-assisted analysis and reporting</dd></div>
@@ -413,7 +604,7 @@ footer ul{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin-top:1rem}
     </dl>
   </section>
 </main>
-<footer>
+<footer id="contact">
   <div class="wrap">
     <h2>Get in touch</h2>
     <p class="mail"><a href="mailto:ramiassad009@gmail.com">ramiassad009@gmail.com</a></p>
@@ -442,6 +633,134 @@ footer ul{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin-top:1rem}
   chart.querySelectorAll('[data-now]').forEach(function (row) {
     row.style.setProperty('--e', (now.getFullYear() - 2019) * 12 + now.getMonth() + 1);
   });
+})();
+
+// Motion: scroll reveals, header fade, progress bar, section bar and the experience line.
+(function () {
+  var root = document.documentElement, anim = root.classList.contains('anim');
+  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+  $$('.chart .row').forEach(function (r, i) { r.style.setProperty('--i', i); });
+  $$('.role').forEach(function (r) { $$('.what li', r).forEach(function (li, j) { li.style.setProperty('--j', j); }); });
+
+  var io = anim && 'IntersectionObserver' in window ? new IntersectionObserver(function (list) {
+    list.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      (e.target._kids || [e.target]).forEach(function (k) { k.classList.add('in'); });
+    });
+  }, { rootMargin: '0px 0px -12% 0px', threshold: 0 }) : null;
+  function watch(sel, kind, grouped) {
+    if (!io) return;
+    var els = $$(sel), parents = [];
+    els.forEach(function (el) {
+      var p = grouped ? el.parentElement : el;
+      if (parents.indexOf(p) < 0) { parents.push(p); p._mine = []; }
+      p._mine.push(el);
+    });
+    parents.forEach(function (p) {
+      p._mine.forEach(function (el, i) { el.setAttribute('data-r', kind); el.style.setProperty('--i', grouped ? i : 0); });
+      p._kids = (p._kids || []).concat(p._mine);
+      io.observe(p);
+    });
+  }
+  watch('main section > h2, footer h2', 'h', true);
+  watch('.marq', 'up');
+  watch('.summary > li', 'up', true);
+  watch('.skills h3', 'up');
+  watch('.comp > li', 'side', true);
+  watch('.role', 'role');
+  watch('.grid > .entry', 'entry', true);
+  watch('.tools > div', 'row', true);
+  watch('footer .mail, footer ul, footer .refs', 'up', true);
+  addEventListener('beforeprint', function () { $$('[data-r]').forEach(function (el) { el.classList.add('in'); }); });
+
+  var prog = document.querySelector('.prog'), nav = document.querySelector('.snav'), top = document.querySelector('.top'),
+      intro = document.querySelector('.intro'), exp = document.getElementById('experience'), spine = document.querySelector('.spine'),
+      roles = $$('.role'), links = $$('.snav ul a'),
+      secs = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+  function place() {
+    if (!spine || !roles.length) return;
+    var a = roles[0], b = roles[roles.length - 1];
+    spine.style.top = (a.offsetTop + 30) + 'px';
+    spine.style.height = Math.max(0, b.offsetTop - a.offsetTop) + 'px';
+  }
+  var stmt = anim ? document.querySelector('.statement') : null, words = stmt ? $$('.w', stmt) : [],
+      kin = anim ? document.querySelector('.kin') : null, k1 = kin && kin.querySelector('.k1'), k2 = kin && kin.querySelector('.k2'),
+      marq = anim && document.getAnimations ? [] : [], lastY = window.scrollY, boost = 0, spinning = false;
+  if (anim && document.getAnimations) {
+    $$('.mtrack').forEach(function (t) { t.getAnimations().forEach(function (a) { marq.push(a); }); });
+  }
+  function settle() {
+    boost *= 0.92;
+    var rate = 1 + boost;
+    if (Math.abs(rate) < 0.2) rate = rate < 0 ? -0.2 : 0.2;
+    marq.forEach(function (a) { a.playbackRate = rate; });
+    if (Math.abs(boost) > 0.01) requestAnimationFrame(settle);
+    else { boost = 0; marq.forEach(function (a) { a.playbackRate = 1; }); spinning = false; }
+  }
+  var busy = false;
+  function frame() {
+    busy = false;
+    var y = window.scrollY, max = root.scrollHeight - innerHeight;
+    prog.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, y / max) : 0) + ')';
+    nav.classList.toggle('on', y > top.offsetHeight - 80);
+    var cur = -1;
+    secs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top < innerHeight * 0.35) cur = i; });
+    links.forEach(function (a, i) { a.classList.toggle('cur', i === cur); if (i === cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (!anim) return;
+    var end = intro.offsetTop + intro.offsetHeight;
+    if (y < end + 50) {
+      var p = Math.min(1, y / end);
+      intro.style.transform = y > 0 ? 'translate3d(0,' + (y * 0.32).toFixed(1) + 'px,0) scale(' + (1 - p * 0.05).toFixed(4) + ')' : '';
+      intro.style.opacity = (1 - p).toFixed(3);
+    }
+    if (stmt) {
+      var sr = stmt.getBoundingClientRect(),
+          sp = Math.min(1, Math.max(0, (innerHeight * 0.85 - sr.top) / (sr.height + innerHeight * 0.35)));
+      var on = Math.round(sp * words.length);
+      words.forEach(function (w, i) { w.classList.toggle('on', i < on); });
+    }
+    if (kin) {
+      var kr = kin.getBoundingClientRect(), kp = (innerHeight - kr.top) / (innerHeight + kr.height);
+      k1.style.transform = 'translate3d(' + (-kp * 28).toFixed(2) + '%,0,0)';
+      k2.style.transform = 'translate3d(' + (-30 + kp * 28).toFixed(2) + '%,0,0)';
+    }
+    if (marq.length) {
+      var dy = y - lastY; lastY = y;
+      boost = Math.max(-6, Math.min(6, boost + dy * 0.04));
+      if (!spinning) { spinning = true; requestAnimationFrame(settle); }
+    }
+    if (spine && spine.offsetParent) {
+      var r = spine.getBoundingClientRect(), line = innerHeight * 0.6,
+          f = r.height ? Math.min(1, Math.max(0, (line - r.top) / r.height)) : 0;
+      exp.style.setProperty('--fill', f.toFixed(4));
+      roles.forEach(function (ro) { ro.classList.toggle('lit', ro.getBoundingClientRect().top + 38 <= line); });
+    }
+  }
+  function tick() { if (!busy) { busy = true; requestAnimationFrame(frame); } }
+  addEventListener('scroll', tick, { passive: true });
+  addEventListener('resize', function () { place(); tick(); });
+  addEventListener('load', function () { place(); tick(); });
+  place(); frame();
+
+  if (anim && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    $$('.top, footer, .role').forEach(function (z) {
+      z.addEventListener('pointermove', function (e) {
+        var b = z.getBoundingClientRect();
+        z.style.setProperty('--mx', (e.clientX - b.left) + 'px');
+        z.style.setProperty('--my', (e.clientY - b.top) + 'px');
+        z.classList.add('hov');
+      });
+      z.addEventListener('pointerleave', function () { z.classList.remove('hov'); });
+    });
+    $$('.btn').forEach(function (b) {
+      b.addEventListener('pointermove', function (e) {
+        var r = b.getBoundingClientRect();
+        b.style.transform = 'translate(' + ((e.clientX - r.left - r.width / 2) * 0.22).toFixed(1) + 'px,' + ((e.clientY - r.top - r.height / 2) * 0.32).toFixed(1) + 'px)';
+      });
+      b.addEventListener('pointerleave', function () { b.style.transform = ''; });
+    });
+  }
 })();
 </script>
 </body>
