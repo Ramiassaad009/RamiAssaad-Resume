@@ -26,9 +26,13 @@ jobs:
               req=urllib.request.Request('https://ramiassaad.goatcounter.com/api/v0/'+p+'?'+urllib.parse.urlencode(q),headers={'Authorization':'Bearer '+os.environ['T'],'Content-Type':'application/json'})
               try: return json.loads(urllib.request.urlopen(req).read())
               except urllib.error.HTTPError as e: return {'error':e.code,'body':e.read()[:200].decode()}
-          for h in (now-dt.timedelta(hours=2),now-dt.timedelta(hours=1),now):
-              q={'start':f(h),'end':f(h)}
-              a=get('stats/total',**q); b=get('stats/total',include_paths=','.join(paths),path_by_name='true',**q)
-              print(f(h),'| all paths total:',a.get('total',a),'events:',a.get('total_events'),'| dashboard query total:',b.get('total',b))
+          st=f(now-dt.timedelta(hours=3)); en=f(now)
+          hits=get('stats/hits',start=st,end=en,limit=100)
+          for x in hits.get('hits',[]): print('HIT', x.get('path_id'), x.get('path'), 'event' if x.get('event') else 'page', x.get('count'), [ (s_['day'], sum(s_.get('hourly') or [])) for s_ in x.get('stats',[]) ])
+          ids=[str(x['path_id']) for x in hits.get('hits',[]) if not x.get('event') and x.get('path','').lower().strip('/').startswith('ramiassaad-resume')]
+          r1=get('stats/toprefs',start=st,end=en,limit=25); r2=get('stats/toprefs',start=st,end=en,limit=25,include_paths=','.join(ids))
+          print('REFS all paths:', [(r.get('name'),r.get('ref_scheme'),r.get('count')) for r in r1.get('stats',[])] if 'stats' in r1 else r1)
+          print('REFS resume page only:', [(r.get('name'),r.get('ref_scheme'),r.get('count')) for r in r2.get('stats',[])] if 'stats' in r2 else r2)
+          t2=get('stats/total',start=st,end=en,include_paths=','.join(ids)); print('TOTAL resume page by id:', t2.get('total', t2))
           me=get('me'); print('timezone setting:', (me.get('user') or {}).get('settings',{}).get('timezone', me))
           PY
