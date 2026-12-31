@@ -567,7 +567,7 @@ function render() {
   if (v.opens != null) kp.push(['Total opens', fmtN(v.opens), `<span class="note">${live ? 'as of the ' + hhmm(v.syncedAt) + ' update' : v.total ? (v.opens / v.total).toFixed(1) + ' opens per visitor' : 'every time the page is opened'}</span>`]);
   else kp.push(['Busiest day', best ? dLabel(best.day, { weekday: 'short' }) : '–', best ? `<span class="note">${ppl(best.n)}</span>` : '<span class="note">no visits yet</span>']);
   kp.push(['Top source', firstRef ? esc(firstRef.name === DIRECT ? 'Direct' : firstRef.name) : '–', firstRef ? `<span class="note">${ppl(firstRef.n)}</span>` : '']);
-  if (v.did) { const cv = v.did[0].n; kp.push(['Downloaded your CV', fmtN(cv), `<span class="note">${v.listTotal ? Math.round(cv / v.listTotal * 100) + '% of visitors' : 'no visitors yet'}</span>`]); }
+  if (v.did) { const cv = v.did[0].n; kp.push(['Downloaded your CV', fmtN(cv), `<span class="note">${cv && v.listTotal ? Math.round(cv / v.listTotal * 100) + '% of visitors' : 'no downloads yet'}</span>`]); }
   else kp.push(['Top country', firstLoc ? esc(firstLoc.name) : '–', firstLoc ? `<span class="note">${ppl(firstLoc.n)}</span>` : '']);
   $('kpis').innerHTML = kp.map(([t, val, s]) => `<div class="kpi"><dt>${t}</dt><dd>${val}${s}</dd></div>`).join('');
 
