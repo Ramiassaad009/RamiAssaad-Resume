@@ -1,0 +1,34 @@
+name: Diagnose live counts (temporary)
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet cryptography
+      - env:
+          T: ${{ secrets.GOATCOUNTER_TOKEN }}
+          P: ${{ secrets.DASH_PASSPHRASE }}
+        run: |
+          python - <<'PY'
+          import json,base64,hashlib,os,urllib.request,urllib.parse,datetime as dt
+          from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+          box=json.load(open('analytics/data.json')); d=lambda x:base64.b64decode(x)
+          k=hashlib.pbkdf2_hmac('sha256',os.environ['P'].encode(),d(box['salt']),box['iter'],32)
+          D=json.loads(AESGCM(k).decrypt(d(box['iv']),d(box['data']),None))
+          paths=sorted({r[1] for r in D['rows'] if not r[2]})
+          print('page paths in rows:', paths, '| synced:', D.get('synced'), '| rows:', len(D['rows']))
+          now=dt.datetime.now(dt.timezone.utc).replace(minute=0,second=0,microsecond=0)
+          f=lambda t:t.strftime('%Y-%m-%dT%H:%M:%SZ')
+          def get(p,**q):
+              req=urllib.request.Request('https://ramiassaad.goatcounter.com/api/v0/'+p+'?'+urllib.parse.urlencode(q),headers={'Authorization':'Bearer '+os.environ['T'],'Content-Type':'application/json'})
+              try: return json.loads(urllib.request.urlopen(req).read())
+              except urllib.error.HTTPError as e: return {'error':e.code,'body':e.read()[:200].decode()}
+          for h in (now-dt.timedelta(hours=2),now-dt.timedelta(hours=1),now):
+              q={'start':f(h),'end':f(h)}
+              a=get('stats/total',**q); b=get('stats/total',include_paths=','.join(paths),path_by_name='true',**q)
+              print(f(h),'| all paths total:',a.get('total',a),'events:',a.get('total_events'),'| dashboard query total:',b.get('total',b))
+          me=get('me'); print('timezone setting:', (me.get('user') or {}).get('settings',{}).get('timezone', me))
+          PY
