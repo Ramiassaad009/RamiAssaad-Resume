@@ -17,6 +17,10 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 SITE = os.environ.get("GOATCOUNTER_SITE", "https://ramiassaad.goatcounter.com").rstrip("/")
 TOKEN = os.environ.get("GOATCOUNTER_TOKEN", "")
 PASS = os.environ.get("DASH_PASSPHRASE", "")
+# Key the dashboard's "Update now" button uses to read live totals. It is stored inside the
+# encrypted data, so only someone with the passphrase can use it. A separate read-only key is best.
+LIVE = os.environ.get("GOATCOUNTER_LIVE_TOKEN", "") or TOKEN
+SKIP_EXPORT = os.environ.get("SKIP_EXPORT", "") == "true"
 OUT = os.environ.get("OUT_FILE", "analytics/data.json")
 RANGES = {"7": 7, "30": 30, "90": 90, "365": 365}
 LISTS = ["toprefs", "campaigns", "locations", "browsers", "systems", "sizes"]
@@ -93,7 +97,11 @@ rows = prev.get("rows", [])
 last = prev.get("last_hit_id", 0)
 resets = prev.get("resets", [])
 export_note = None
+synced = prev.get("synced")
 try:
+    if SKIP_EXPORT:
+        raise Http(0, b"skipped by hand")
+    started = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     exp = call("POST", "export", {"format": "csv", "start_from_hit_id": last})
     eid = exp["id"]
     for _ in range(60):
@@ -127,9 +135,12 @@ try:
         added += 1
     if info.get("last_hit_id"):
         last = info["last_hit_id"]
+    synced = started  # every open before this moment is now in rows
     print(f"Added {added} opens from the export.")
 except Http as e:
-    if e.code == 429:
+    if e.code == 0:
+        export_note = prev.get("export_note"); print("Export skipped for this run.")
+    elif e.code == 429:
         export_note = "export limit"; print("GoatCounter allows one export an hour; keeping the earlier opens.")
     elif e.code in (401, 403):
         export_note = "no export permission"; print("The API key can't export; individual opens are skipped.")
@@ -137,14 +148,14 @@ except Http as e:
         export_note = f"export error {e.code}"; print(f"Export failed ({e.code}): {e.body!r}")
 
 data.update({"rows": rows, "last_hit_id": last, "resets": resets[-20:], "export_note": export_note,
-             "reset_tag": TAG})
+             "reset_tag": TAG, "live_key": LIVE, "site": SITE})
 
 # ---------- save, encrypted ----------
-plain = json.dumps(data, separators=(",", ":"), sort_keys=True).encode()
+plain = json.dumps(data, separators=(",", ":"), sort_keys=True).encode()  # "synced" alone is no reason to save
 digest = hashlib.sha256(plain).hexdigest()
 if digest == old_digest:
     print("No change in the statistics."); sys.exit(0)
-payload = json.dumps({"updated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), **data},
+payload = json.dumps({"updated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "synced": synced, **data},
                      separators=(",", ":")).encode()
 salt, iv = os.urandom(16), os.urandom(12)
 k = hashlib.pbkdf2_hmac("sha256", PASS.encode(), salt, ITER, 32)

@@ -132,7 +132,7 @@ td:last-child,th:last-child{text-align:right}
             <button type="button" data-r="365" aria-pressed="false">12 months</button>
           </div>
           <button class="ghost" type="button" id="resetbtn">Start from zero</button>
-          <button class="ghost" type="button" id="refresh">Refresh</button>
+          <button class="ghost" type="button" id="refresh">Update now</button>
           <button class="ghost" type="button" id="lockbtn">Lock</button>
         </div>
       </div>
@@ -244,6 +244,8 @@ async function open(phrase, quiet) {
   $('lock').hidden = true; $('app').hidden = false;
   $('sample').hidden = !window.SAMPLE;
   render();
+  await fetchLive();
+  render();
   return true;
 }
 $('unlock').addEventListener('submit', async e => {
@@ -259,8 +261,8 @@ $('lockbtn').addEventListener('click', () => {
   DATA = null; pass = ''; $('app').hidden = true; $('lock').hidden = false; $('pass').focus();
 });
 $('refresh').addEventListener('click', async () => {
-  const b = $('refresh'); b.textContent = 'Refreshing…'; b.disabled = true;
-  await open(pass, true); b.textContent = 'Refresh'; b.disabled = false;
+  const b = $('refresh'); b.textContent = 'Updating…'; b.disabled = true;
+  await open(pass, true); b.textContent = 'Update now'; b.disabled = false;
 });
 document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
   RANGE = b.dataset.r;
@@ -286,6 +288,7 @@ function signal(kind) {
     img.src = COUNTER + '?p=' + encodeURIComponent(kind + '-' + TAG) + '&e=true&t=' + encodeURIComponent('Dashboard ' + kind) + '&rnd=' + Math.random().toString(36).slice(2);
   }
   render();
+  fetchLive().then(render);
 }
 $('resetbtn').addEventListener('click', () => { $('confirm').hidden = false; $('yes').focus(); });
 $('no').addEventListener('click', () => { $('confirm').hidden = true; $('resetbtn').focus(); });
@@ -381,7 +384,7 @@ function bars(el, pts, opt) {
 }
 
 /* ---------- one view of the numbers, from individual opens or from GoatCounter's totals ---------- */
-function viewFromRows(n, reset) {
+function viewFromRows(n, reset, live) {
   // A visitor is one device in one visit: GoatCounter gives every visit its own session id,
   // and forgets a device after 8 hours.
   const now = Date.now(), today = dayKey.format(now);
@@ -389,13 +392,21 @@ function viewFromRows(n, reset) {
   const rows = (DATA.rows || []).filter(r => !r[2]).map(r => ({ t: Date.parse(r[0]), d: dayKey.format(Date.parse(r[0])), s: r[3] || r[0], ref: r[5], scheme: r[6], browser: r[7], system: r[8], size: r[9], loc: r[10] }))
     .sort((a, b) => a.t - b.t);
   const firstOf = list => { const m = new Map(); list.forEach(r => { if (!m.has(r.s)) m.set(r.s, r); }); return [...m.values()]; };
-  const cur = rows.filter(r => r.d >= startDay && r.t >= reset), vis = firstOf(cur);
+  const cur = rows.filter(r => r.d >= startDay && r.t >= reset);
+  const all = firstOf(cur);                              // countries, devices: every visitor of the hourly data
+  const before = live ? cur.filter(r => r.t < live.start) : cur;
+  const vis = firstOf(before);                           // visitors up to the live part
   const days = [];
   for (let i = n - 1; i >= 0; i--) { const k = dayKey.format(now - i * 864e5); if (!days.length || days[days.length - 1].day !== k) days.push({ day: k, n: 0, o: 0 }); }
   const idx = new Map(days.map((d, i) => [d.day, i]));
   cur.forEach(r => { const i = idx.get(r.d); if (i != null) days[i].o++; });
   vis.forEach(r => { const i = idx.get(r.d); if (i != null) days[i].n++; });
   const hours = Array(24).fill(0); vis.forEach(r => hours[+hourOf.format(r.t)]++);
+  let liveN = 0;
+  if (live) live.hours.forEach(x => {
+    const i = idx.get(dayKey.format(x.t)); if (i == null) return;
+    days[i].n += x.n; hours[+hourOf.format(x.t)] += x.n; liveN += x.n;
+  });
   let prev = null;
   const prevStart = dayKey.format(now - (2 * n - 1) * 864e5);
   if (n < 365 && Date.parse(prevStart + 'T00:00:00Z') - 3 * 36e5 >= reset)
@@ -403,15 +414,16 @@ function viewFromRows(n, reset) {
   // Sources: each visitor is counted once for every link they came through,
   // so one person who opened LinkedIn and then your signature shows under both.
   const seen = new Set(), via = [];
-  cur.forEach(r => { const src = source(r.ref, r.scheme), k = r.s + '|' + src.name; if (!seen.has(k)) { seen.add(k); via.push(src); } });
+  before.forEach(r => { const src = source(r.ref, r.scheme), k = r.s + '|' + src.name; if (!seen.has(k)) { seen.add(k); via.push(src); } });
   const toprefs = count(via, x => x);
+  if (live) live.refs.forEach(x => { if (!x.n) return; const e = toprefs.find(y => y.name === x.src.name); if (e) e.n += x.n; else toprefs.push({ name: x.src.name, kind: x.src.kind, n: x.n }); });
   // a visitor who came back through a link should not also be listed as Direct
-  const linked = new Set(cur.filter(r => source(r.ref, r.scheme).name !== DIRECT).map(r => r.s));
+  const linked = new Set(before.filter(r => source(r.ref, r.scheme).name !== DIRECT).map(r => r.s));
   const dir = toprefs.find(x => x.name === DIRECT);
-  if (dir) { dir.n = new Set(cur.filter(r => !linked.has(r.s) && source(r.ref, r.scheme).name === DIRECT).map(r => r.s)).size; }
-  return { total: vis.length, opens: cur.length, prev, days, hours, srcTotal: toprefs.reduce((s, x) => s + x.n, 0),
-    toprefs: toprefs.filter(x => x.n > 0).sort((a, b) => b.n - a.n), locations: count(vis, r => country(r.loc)), sizes: count(vis, r => screenOf(r.size)),
-    browsers: count(vis, r => noVersion(r.browser)), systems: count(vis, r => noVersion(r.system)), today };
+  if (dir) { dir.n = new Set(before.filter(r => !linked.has(r.s) && source(r.ref, r.scheme).name === DIRECT).map(r => r.s)).size + (live ? live.refs.filter(x => x.src.name === DIRECT).reduce((a, x) => a + x.n, 0) : 0); }
+  return { total: vis.length + liveN, opens: cur.length, prev, days, hours, srcTotal: toprefs.reduce((s, x) => s + x.n, 0), listTotal: all.length,
+    toprefs: toprefs.filter(x => x.n > 0).sort((a, b) => b.n - a.n), locations: count(all, r => country(r.loc)), sizes: count(all, r => screenOf(r.size)),
+    browsers: count(all, r => noVersion(r.browser)), systems: count(all, r => noVersion(r.system)), today };
 }
 function viewFromRanges(n) {
   const r = DATA.ranges[String(n)], all = DATA.ranges['365'];
@@ -424,13 +436,79 @@ function viewFromRanges(n) {
     days, hours, toprefs: rename(r.toprefs), locations: r.locations, sizes: r.sizes, browsers: r.browsers, systems: r.systems };
 }
 
+/* ---------- live numbers straight from GoatCounter ---------- */
+// GoatCounter lets the dashboard download individual opens only once an hour, but its
+// visitor totals and sources are live. "Update now" adds the visitors that came after the
+// last hourly download, hour by hour, so nobody is counted twice.
+let LIVE = null, liveMsg = '';
+const HOUR = 36e5, floorHour = t => Math.floor(t / HOUR) * HOUR;
+const iso = t => new Date(t).toISOString().replace(/\.\d+Z$/, 'Z');
+function zoneOffset(zone, t) { // minutes ahead of UTC in that zone at time t
+  try {
+    const f = new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' });
+    const p = Object.fromEntries(f.formatToParts(new Date(t)).map(x => [x.type, x.value]));
+    return (Date.UTC(+p.year, p.month - 1, +p.day, +p.hour, +p.minute) - Math.floor(t / 6e4) * 6e4) / 6e4;
+  } catch (e) { return 0; }
+}
+function syncedAt() {
+  const rows = DATA.rows || [];
+  const lastRow = rows.length ? Math.max(...rows.map(r => Date.parse(r[0]))) : 0;
+  const s = DATA.synced ? Date.parse(DATA.synced) : 0;
+  return Math.max(s, lastRow) || Date.parse(DATA.updated);
+}
+async function fetchLive() {
+  LIVE = null; liveMsg = '';
+  if (!DATA.live_key || !(DATA.rows || []).length) return;
+  const site = (DATA.site || 'https://ramiassaad.goatcounter.com').replace(/\/$/, '');
+  const get = async (path, q) => {
+    const r = await fetch(site + '/api/v0/' + path + (q ? '?' + new URLSearchParams(q) : ''),
+      { headers: { Authorization: 'Bearer ' + DATA.live_key, 'Content-Type': 'application/json' }, cache: 'no-store' });
+    if (r.status === 404) return {};
+    if (!r.ok) throw new Error(r.status);
+    return r.json();
+  };
+  try {
+    // Live counts come by the hour. Start where the hourly data stops being complete, and after a
+    // "Start from zero" begin at the next full hour, so nothing from before it creeps in.
+    const now = Date.now(), reset = resetAt(), S = floorHour(syncedAt());
+    const start = reset > S ? floorHour(reset) + HOUR : S;
+    if (start > floorHour(now)) { LIVE = { start, at: now, n: 0, hours: [], refs: [], reset }; return; }
+    const paths = [...new Set(DATA.rows.filter(r => !r[2]).map(r => r[1]))].join(',');
+    const q = { start: iso(start), end: iso(floorHour(now)), include_paths: paths, path_by_name: 'true' };
+    const me = await get('me');
+    let tzName = me.user && me.user.settings && me.user.settings.timezone;
+    tzName = (typeof tzName === 'string' ? tzName : 'UTC').split('.').pop() || 'UTC';
+    const total = await get('stats/total', q);
+    const refs = await get('stats/toprefs', Object.assign({ limit: 25 }, q));
+    const hours = [];
+    (total.stats || []).forEach(d => (d.hourly || []).forEach((v, h) => {
+      if (!v) return;
+      const local = Date.parse(d.day + 'T00:00:00Z') + h * HOUR;
+      hours.push({ t: local - zoneOffset(tzName, local) * 6e4, n: v });
+    }));
+    const n = Math.max(0, (total.total || 0) - (total.total_events || 0));
+    // if the hourly figures don't add up (they should), trust the total and put the rest in this hour
+    const placed = hours.reduce((a, x) => a + x.n, 0);
+    if (n > placed) hours.push({ t: floorHour(now), n: n - placed });
+    LIVE = { start, at: now, reset, n, hours: hours.filter(x => x.t >= start - HOUR),
+      refs: (refs.stats || []).map(x => ({ src: source(x.name || '', x.ref_scheme || ''), n: x.count || 0 })) };
+  } catch (e) {
+    liveMsg = 'Couldn’t reach GoatCounter just now, so this shows the last hourly update.';
+  }
+}
+
 /* ---------- render ---------- */
 function render() {
   const n = +RANGE;
   const rowsMode = Array.isArray(DATA.rows) && DATA.rows.length > 0;
   const reset = rowsMode ? resetAt() : 0;
-  const v = rowsMode ? viewFromRows(n, reset) : viewFromRanges(n);
-  $('updated').textContent = 'Visitors to your resume website. Checked every hour; last new visit ' + ago(DATA.updated) + '.';
+  const live = rowsMode && LIVE && LIVE.reset === reset ? LIVE : null;
+  const v = rowsMode ? viewFromRows(n, reset, live) : viewFromRanges(n);
+  const hhmm = t => new Date(t).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });
+  v.syncedAt = syncedAt();
+  $('updated').textContent = live
+    ? `Visitors are live as of ${hhmm(live.at)}. Total opens, countries and devices are from the hourly update at ${hhmm(v.syncedAt)}.`
+    : (liveMsg || 'Visitors to your resume website. Checked every hour; last new visit ' + ago(DATA.updated) + '.');
   $('resetbtn').hidden = !rowsMode || !!reset;
   $('legend').hidden = !rowsMode;
   if (reset) {
@@ -448,7 +526,7 @@ function render() {
   const best = v.days.reduce((a, d) => d.n > (a ? a.n : 0) ? d : a, null);
   const firstRef = (v.toprefs || []).find(x => x.n > 0), firstLoc = (v.locations || []).find(x => x.n > 0);
   const kp = [['Visitors', fmtN(v.total), change]];
-  if (v.opens != null) kp.push(['Total opens', fmtN(v.opens), `<span class="note">${v.total ? (v.opens / v.total).toFixed(1) + ' opens per visitor' : 'every time the page is opened'}</span>`]);
+  if (v.opens != null) kp.push(['Total opens', fmtN(v.opens), `<span class="note">${live ? 'as of the ' + hhmm(v.syncedAt) + ' update' : v.total ? (v.opens / v.total).toFixed(1) + ' opens per visitor' : 'every time the page is opened'}</span>`]);
   else kp.push(['Busiest day', best ? dLabel(best.day, { weekday: 'short' }) : '–', best ? `<span class="note">${ppl(best.n)}</span>` : '<span class="note">no visits yet</span>']);
   kp.push(['Top source', firstRef ? esc(firstRef.name === DIRECT ? 'Direct' : firstRef.name) : '–', firstRef ? `<span class="note">${ppl(firstRef.n)}</span>` : '']);
   kp.push(['Top country', firstLoc ? esc(firstLoc.name) : '–', firstLoc ? `<span class="note">${ppl(firstLoc.n)}</span>` : '']);
@@ -476,10 +554,10 @@ function render() {
   const T = v.total;
   list('toprefs', v.toprefs, v.srcTotal || T, { empty: reset ? 'No visits since you started from zero.' : 'No visits in this period yet. Share your resume link to start seeing sources.' });
   list('campaigns', (v.toprefs || []).filter(x => x.kind === 'c'), v.srcTotal || T, { empty: '' });
-  list('locations', v.locations, T);
-  list('sizes', v.sizes, T);
-  list('browsers', v.browsers, T);
-  list('systems', v.systems, T);
+  list('locations', v.locations, v.listTotal || T);
+  list('sizes', v.sizes, v.listTotal || T);
+  list('browsers', v.browsers, v.listTotal || T);
+  list('systems', v.systems, v.listTotal || T);
 }
 
 /* ---------- tagged link maker ---------- */

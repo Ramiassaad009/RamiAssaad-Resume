@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "17 * * * *"   # every hour
   workflow_dispatch:        # lets you run it by hand from the Actions tab
+    inputs:
+      skip_export:
+        description: "Skip the hourly download of individual opens"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -24,6 +29,8 @@ jobs:
         env:
           GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
           DASH_PASSPHRASE: ${{ secrets.DASH_PASSPHRASE }}
+          GOATCOUNTER_LIVE_TOKEN: ${{ secrets.GOATCOUNTER_LIVE_TOKEN }}
+          SKIP_EXPORT: ${{ inputs.skip_export }}
           GOATCOUNTER_SITE: https://ramiassaad.goatcounter.com
         run: |
           pip install --quiet cryptography
