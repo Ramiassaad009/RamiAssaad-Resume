@@ -94,6 +94,9 @@ for key, days in RANGES.items():
 
 # ---------- individual opens from the export ----------
 rows = prev.get("rows", [])
+yes = lambda v: str(v).strip().lower() in ("true", "t", "1", "yes")  # the export writes t/f
+for r in rows:  # earlier rows: events have no leading slash
+    if not str(r[1]).startswith("/"): r[2] = 1
 last = prev.get("last_hit_id", 0)
 resets = prev.get("resets", [])
 export_note = None
@@ -133,9 +136,9 @@ try:
             continue
         if path.lstrip("/") in (RESET, UNDO):
             resets.append([when, "reset" if path.lstrip("/") == RESET else "undo"]); continue
-        new_rows.append([when, path, 1 if event == "true" else 0, session, 1 if first == "true" else 0,
+        new_rows.append([when, path, 1 if yes(event) or not path.startswith("/") else 0, session, 1 if yes(first) else 0,
                      ref, scheme, browser, system, size, loc])
-        rows.append([when, path, 1 if event == "true" else 0, session, 1 if first == "true" else 0,
+        rows.append([when, path, 1 if yes(event) or not path.startswith("/") else 0, session, 1 if yes(first) else 0,
                      ref, scheme, browser, system, size, loc])
         added += 1
     if info.get("last_hit_id"):
