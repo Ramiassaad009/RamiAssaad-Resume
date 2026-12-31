@@ -290,7 +290,10 @@ function signal(kind) {
   render();
   (kind === 'reset' ? saveBaseline(t) : Promise.resolve()).then(fetchLive).then(render);
 }
-$('resetbtn').addEventListener('click', () => { $('confirm').hidden = false; $('yes').focus(); });
+$('resetbtn').addEventListener('click', () => {
+  if (DATA && resetAt()) { signal('undo'); return; }
+  $('confirm').hidden = false; $('yes').focus();
+});
 $('no').addEventListener('click', () => { $('confirm').hidden = true; $('resetbtn').focus(); });
 $('yes').addEventListener('click', () => { $('confirm').hidden = true; signal('reset'); });
 
@@ -531,20 +534,19 @@ function render() {
   $('updated').textContent = live
     ? `Visitors are live as of ${hhmm(live.at)}. Total opens, countries and devices are from the hourly update at ${hhmm(v.syncedAt)}.`
     : (liveMsg || 'Visitors to your resume website. Checked every hour; last new visit ' + ago(DATA.updated) + '.');
-  $('resetbtn').hidden = !rowsMode || !!reset;
+  // After "Start from zero" the same button brings older visits back; the date sits under Visitors.
+  $('resetbtn').hidden = !rowsMode;
+  $('resetbtn').textContent = reset ? 'Show all visits' : 'Start from zero';
+  $('resetbtn').title = reset ? 'Older visits are hidden, not deleted. Show them again.' : '';
   $('legend').hidden = !rowsMode;
-  if (reset) {
-    $('since').hidden = false;
-    $('since').innerHTML = `<span>Counting from zero since <b>${esc(when(reset))}</b>. Older visits are hidden, not deleted.</span><button type="button" id="undo">Show all visits again</button>`;
-    $('undo').addEventListener('click', () => signal('undo'));
-  } else $('since').hidden = true;
+  $('since').hidden = true;
 
   const cur = v.days.reduce((s, d) => s + d.n, 0);
   let change = '';
   if (v.prev != null) {
     if (v.prev === 0) change = cur ? '<span class="note up">new this period</span>' : '<span class="note">same as the period before</span>';
     else { const p = Math.round((cur - v.prev) / v.prev * 100); change = `<span class="note ${p > 0 ? 'up' : p < 0 ? 'down' : ''}">${p > 0 ? '+' : ''}${p}% vs the ${n} days before</span>`; }
-  } else if (reset) change = '<span class="note">since you started from zero</span>';
+  } else if (reset) change = `<span class="note">counting since ${esc(when(reset))}</span>`;
   const best = v.days.reduce((a, d) => d.n > (a ? a.n : 0) ? d : a, null);
   const firstRef = (v.toprefs || []).find(x => x.n > 0), firstLoc = (v.locations || []).find(x => x.n > 0);
   const kp = [['Visitors', fmtN(v.total), change]];
@@ -574,7 +576,7 @@ function render() {
   bars($('hours'), v.hours.map((c, i) => ({ label: i % 3 ? '' : String(i).padStart(2, '0') + ':00', tip: `${String(i).padStart(2, '0')}:00–${String(i).padStart(2, '0')}:59`, n: c })), { label: 'Visitors by hour of day', h: 180 });
 
   const T = v.total;
-  list('toprefs', v.toprefs, v.srcTotal || T, { empty: reset ? 'No visits since you started from zero.' : 'No visits in this period yet. Share your resume link to start seeing sources.' });
+  list('toprefs', v.toprefs, v.srcTotal || T, { empty: reset ? 'No visits since ' + when(reset) + '.' : 'No visits in this period yet. Share your resume link to start seeing sources.' });
   list('campaigns', (v.toprefs || []).filter(x => x.kind === 'c'), v.srcTotal || T, { empty: '' });
   list('locations', v.locations, v.listTotal || T);
   list('sizes', v.sizes, v.listTotal || T);
