@@ -97,6 +97,7 @@ rows = prev.get("rows", [])
 last = prev.get("last_hit_id", 0)
 resets = prev.get("resets", [])
 export_note = None
+new_rows, seen_before, downloaded_before = [], set(), set()
 synced = prev.get("synced")
 try:
     if SKIP_EXPORT:
@@ -121,6 +122,8 @@ try:
     reader = csv.reader(io.StringIO(body.decode("utf-8", "replace")))
     next(reader, None)  # header
     added = 0
+    seen_before = {r[3] for r in rows}
+    downloaded_before = {r[3] for r in rows if r[2] and r[1].lstrip("/") == "cv-download"}
     for c in reader:
         if len(c) < 14:
             continue
@@ -130,6 +133,8 @@ try:
             continue
         if path.lstrip("/") in (RESET, UNDO):
             resets.append([when, "reset" if path.lstrip("/") == RESET else "undo"]); continue
+        new_rows.append([when, path, 1 if event == "true" else 0, session, 1 if first == "true" else 0,
+                     ref, scheme, browser, system, size, loc])
         rows.append([when, path, 1 if event == "true" else 0, session, 1 if first == "true" else 0,
                      ref, scheme, browser, system, size, loc])
         added += 1
@@ -149,6 +154,44 @@ except Http as e:
 
 data.update({"rows": rows, "last_hit_id": last, "resets": resets[-20:], "export_note": export_note,
              "reset_tag": TAG, "live_key": LIVE, "site": SITE})
+
+# ---------- phone alerts (ntfy) ----------
+# The topic name comes from the passphrase, so only the dashboard can show it to you.
+NTFY = os.environ.get("NTFY_URL", "https://ntfy.sh").rstrip("/")
+TOPIC = "rami-resume-" + hashlib.sha256(("ntfy:" + PASS).encode()).hexdigest()[:16]
+DASH = "https://ramiassaad009.github.io/RamiAssaad-Resume/analytics/"
+LB = {"LB-AK": "Akkar", "LB-AS": "North Lebanon", "LB-BA": "Beirut", "LB-BH": "Baalbek-Hermel", "LB-BI": "Beqaa",
+      "LB-JA": "South Lebanon", "LB-JL": "Mount Lebanon", "LB-NA": "Nabatieh"}
+def where(loc):
+    loc = (loc or "").upper()
+    return LB.get(loc) or loc.split("-")[0] or "unknown place"
+def alert(title, lines, tags):
+    req = urllib.request.Request(f"{NTFY}/{TOPIC}", data="\n".join(lines).encode(), method="POST",
+                                 headers={"Title": title, "Tags": tags, "Click": DASH, "Priority": "high"})
+    try:
+        urllib.request.urlopen(req, timeout=20).read(); print("Sent alert:", title)
+    except Exception as e:
+        print("Alert not sent:", type(e).__name__)
+visit = {}  # session -> its first page open, for the source and place
+for r in rows:
+    if not r[2] and r[3] not in visit: visit[r[3]] = r
+from zoneinfo import ZoneInfo
+when_local = lambda w: dt.datetime.strptime(w, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc).astimezone(ZoneInfo("Asia/Beirut")).strftime("%H:%M")
+def label(sess):
+    v = visit.get(sess)
+    if not v: return "a visitor"
+    src = v[5] if v[6] == "c" else ("LinkedIn" if "linkedin" in (v[5] or "") else "a direct visit" if not v[5] else v[5].split("/")[2] if "//" in v[5] else v[5])
+    return f"{src}, {where(v[10])}"
+downloads = sorted({r[3]: r for r in new_rows if r[2] and r[1].lstrip("/") == "cv-download" and r[3] not in downloaded_before}.values())
+tagged = [r for r in new_rows if not r[2] and r[6] == "c" and r[3] not in seen_before]
+tagged = list({r[3]: r for r in reversed(tagged)}.values())
+if downloads:
+    alert("Your CV was downloaded" if len(downloads) == 1 else f"Your CV was downloaded {len(downloads)} times",
+          [f"{when_local(r[0])}  {label(r[3])}" for r in downloads[:8]], "page_facing_up")
+if tagged:
+    names = sorted({r[5] for r in tagged})
+    alert(f"{', '.join(names[:3])} opened your resume" if len(names) <= 3 else f"{len(names)} tagged links opened your resume",
+          [f"{when_local(r[0])}  {r[5]}, {where(r[10])}" for r in sorted(tagged)[:8]], "eyes")
 
 # ---------- save, encrypted ----------
 plain = json.dumps(data, separators=(",", ":"), sort_keys=True).encode()  # "synced" alone is no reason to save

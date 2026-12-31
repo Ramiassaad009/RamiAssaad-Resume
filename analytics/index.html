@@ -94,6 +94,10 @@ td:last-child,th:last-child{text-align:right}
 .cbtns{display:flex;gap:.6rem;margin-top:.8rem}
 .yes{min-height:40px;padding:0 1rem;border:0;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}
 .confirm .ghost{color:var(--blue);border-color:var(--line)}
+.steps{margin:.7rem 0 0;padding-left:1.3rem;list-style:decimal}.steps li{margin:.5rem 0}.steps .out{margin-top:.5rem}
+.testrow{margin-top:.9rem;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.testbtn{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border:0;background:var(--blue);color:#fff;cursor:pointer}
+#testmsg{color:var(--soft)}
 .since{margin-top:1rem;padding:.55rem .8rem;background:var(--y);color:var(--ink);display:flex;flex-wrap:wrap;gap:.3rem 1rem;align-items:center}
 .since button{border:0;background:none;color:var(--ink);font-weight:700;text-decoration:underline;cursor:pointer;padding:.2rem 0;min-height:32px}
 .legend{display:flex;gap:1.2rem;margin-top:.6rem;font-size:.9rem;color:var(--soft)}
@@ -160,6 +164,12 @@ td:last-child,th:last-child{text-align:right}
       <ol class="list" id="did"></ol>
     </section>
 
+    <section class="card" id="staycard">
+      <h2>How long they stayed</h2>
+      <p class="hint">Time with your resume on screen, for visits since 31 Dec 2026, 10:00.</p>
+      <ol class="list" id="stay"></ol>
+    </section>
+
     <div class="grid">
       <section class="card">
         <h2>Where visitors came from</h2>
@@ -192,6 +202,18 @@ td:last-child,th:last-child{text-align:right}
       <section class="card"><h2>Browsers</h2><ol class="list" id="browsers"></ol></section>
       <section class="card"><h2>Operating systems</h2><ol class="list" id="systems"></ol></section>
     </div>
+
+    <section class="card" id="alertcard">
+      <h2>Phone alerts</h2>
+      <p class="hint">Get a notification when someone downloads your CV or opens one of your tagged links. Alerts come with the hourly update.</p>
+      <ol class="steps">
+        <li>Install the free <b>ntfy</b> app on your phone, from the App Store or Google Play.</li>
+        <li>In the app, tap <b>+</b> and subscribe to this topic name. Keep it private: anyone with the name can see your alerts.
+          <div class="out"><code id="topic">…</code><button class="copy" type="button" id="copytopic">Copy</button></div></li>
+        <li>Press <b>Send a test alert</b>. It should reach your phone within a few seconds.</li>
+      </ol>
+      <p class="testrow"><button type="button" class="testbtn" id="testalert">Send a test alert</button><span id="testmsg" role="status"></span></p>
+    </section>
 
     <p class="foot"><b>Visitors</b> counts each device once per visit: GoatCounter forgets a device after 8 hours, so someone who comes back on another day counts again. <b>Total opens</b> counts every time the page is opened, reloads included. Names, email addresses and companies are never recorded. To know that a company opened your CV, send it a tagged link.</p>
   </main>
@@ -250,6 +272,7 @@ async function open(phrase, quiet) {
   $('lock').hidden = true; $('app').hidden = false;
   $('sample').hidden = !window.SAMPLE;
   render();
+  showTopic();
   await fetchLive();
   render();
   return true;
@@ -409,6 +432,13 @@ function viewFromRows(n, reset, live) {
   const cur = rows.filter(r => r.d >= startDay && r.t >= reset);
   const acts = (DATA.rows || []).filter(r => r[2]).map(r => ({ t: Date.parse(r[0]), s: r[3] || r[0], p: String(r[1]).replace(/^\//, '') }))
     .filter(r => dayKey.format(r.t) >= startDay && r.t >= reset);
+  const TIME_FROM = Date.parse('2026-12-31T08:00:00Z');
+  const timed = firstOf(cur).filter(r => r.t >= TIME_FROM);
+  const has = key => new Set(acts.filter(a => a.p === key).map(a => a.s));
+  const t30 = has('time-30s'), t2 = has('time-2m');
+  const stay = [['Under 30 seconds', timed.filter(r => !t30.has(r.s) && !t2.has(r.s)).length],
+    ['30 seconds to 2 minutes', timed.filter(r => t30.has(r.s) && !t2.has(r.s)).length],
+    ['Over 2 minutes', timed.filter(r => t2.has(r.s)).length]].map(([name, n]) => ({ name, n }));
   const did = ACTIONS.map(([key, name]) => ({ name, key, n: new Set(acts.filter(a => a.p === key).map(a => a.s)).size }));
   const all = firstOf(cur);                              // countries, devices: every visitor of the hourly data
   const before = live ? cur.filter(r => r.t < live.start) : cur;
@@ -439,7 +469,7 @@ function viewFromRows(n, reset, live) {
   const dir = toprefs.find(x => x.name === DIRECT);
   if (dir) { dir.n = new Set(before.filter(r => !linked.has(r.s) && source(r.ref, r.scheme).name === DIRECT).map(r => r.s)).size + (live ? live.refs.filter(x => x.src.name === DIRECT).reduce((a, x) => a + x.n, 0) : 0); }
   return { total: vis.length + liveN, opens: cur.length, prev, days, hours, srcTotal: toprefs.reduce((s, x) => s + x.n, 0), listTotal: all.length,
-    toprefs: toprefs.filter(x => x.n > 0).sort((a, b) => b.n - a.n), did, locations: count(all, r => place(r.loc)), sizes: count(all, r => screenOf(r.size)),
+    toprefs: toprefs.filter(x => x.n > 0).sort((a, b) => b.n - a.n), did, stay, stayTotal: timed.length, locations: count(all, r => place(r.loc)), sizes: count(all, r => screenOf(r.size)),
     browsers: count(all, r => noVersion(r.browser)), systems: count(all, r => noVersion(r.system)), today };
 }
 function viewFromRanges(n) {
@@ -593,6 +623,11 @@ function render() {
   const T = v.total;
   list('toprefs', v.toprefs, v.srcTotal || T, { empty: reset ? 'No visits since ' + when(reset) + '.' : 'No visits in this period yet. Share your resume link to start seeing sources.' });
   list('campaigns', (v.toprefs || []).filter(x => x.kind === 'c'), v.srcTotal || T, { empty: '' });
+  $('staycard').hidden = !v.stay;
+  if (v.stay) {
+    if (v.stayTotal) list('stay', v.stay, v.stayTotal, { keepZero: true, byTotal: true });
+    else $('stay').innerHTML = '<li class="empty" style="display:block;border:0">No visits to measure yet. They show here after the hourly update.</li>';
+  }
   $('didcard').hidden = !v.did;
   if (v.did) {
     const any = v.did.some(x => x.n);
@@ -605,6 +640,26 @@ function render() {
   list('browsers', v.browsers, v.listTotal || T);
   list('systems', v.systems, v.listTotal || T);
 }
+
+/* ---------- phone alerts ---------- */
+// The topic name is made from your passphrase, the same way the hourly update makes it.
+let TOPIC = '';
+async function showTopic() {
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ntfy:' + pass));
+  TOPIC = 'rami-resume-' + [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16);
+  $('topic').textContent = TOPIC;
+}
+$('copytopic').addEventListener('click', async ev => {
+  try { await navigator.clipboard.writeText(TOPIC); ev.target.textContent = 'Copied'; } catch (e) { ev.target.textContent = 'Select and copy'; }
+});
+$('testalert').addEventListener('click', async () => {
+  $('testmsg').textContent = 'Sending…';
+  try {
+    const r = await fetch('https://ntfy.sh/' + TOPIC + '?title=' + encodeURIComponent('Resume alerts are working') + '&tags=white_check_mark',
+      { method: 'POST', body: 'You will get alerts like this when someone downloads your CV or opens a tagged link.' });
+    $('testmsg').textContent = r.ok ? 'Sent. Check your phone.' : 'The alert service answered with an error. Try again in a minute.';
+  } catch (e) { $('testmsg').textContent = 'Couldn’t reach the alert service. Check your connection and try again.'; }
+});
 
 /* ---------- tagged link maker ---------- */
 $('maker').addEventListener('submit', e => {

@@ -787,6 +787,13 @@ html:not(.anim) .mtrack{flex-wrap:wrap;flex:1;row-gap:1rem}
     else if (/^tel:/i.test(h)) send('contact-phone', 'Clicked phone');
     else if (/linkedin\.com/i.test(h)) send('contact-linkedin', 'Opened LinkedIn');
   }, true);
+  // time on the page, counting only while it is on screen
+  var secs = 0, tick = setInterval(function () {
+    if (document.visibilityState !== 'visible') return;
+    secs++;
+    if (secs === 30) send('time-30s', 'Stayed 30 seconds');
+    if (secs === 120) { send('time-2m', 'Stayed 2 minutes'); clearInterval(tick); }
+  }, 1000);
   if (!('IntersectionObserver' in window)) return;
   var marks = [['experience', 'read-experience', 'Read to Experience'], ['education', 'read-education', 'Read to Education'], ['contact', 'read-end', 'Read to the end']];
   // sections count once their top passes 60% of the screen; the footer once a third of it shows
