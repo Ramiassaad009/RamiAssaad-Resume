@@ -1,0 +1,7 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>test</title></head><body><p id="o">sending</p>
+<script>
+var base='https://ntfy.sh/rami-test-a4afec7a18';
+var a=navigator.sendBeacon(base+'?title='+encodeURIComponent('beacon test')+'&tags=one', 'sent with sendBeacon');
+var img=new Image(); img.src=base+'/publish?title='+encodeURIComponent('image test')+'&message='+encodeURIComponent('sent with an image request')+'&tags=two';
+fetch(base+'?title='+encodeURIComponent('fetch test'),{method:'POST',body:'sent with fetch'}).then(function(r){document.getElementById('o').textContent='beacon '+a+', fetch status '+r.status}).catch(function(e){document.getElementById('o').textContent='beacon '+a+', fetch error '+e});
+</script></body></html>
