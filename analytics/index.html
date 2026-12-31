@@ -288,7 +288,7 @@ function signal(kind) {
     img.src = COUNTER + '?p=' + encodeURIComponent(kind + '-' + TAG) + '&e=true&t=' + encodeURIComponent('Dashboard ' + kind) + '&rnd=' + Math.random().toString(36).slice(2);
   }
   render();
-  fetchLive().then(render);
+  (kind === 'reset' ? saveBaseline(t) : Promise.resolve()).then(fetchLive).then(render);
 }
 $('resetbtn').addEventListener('click', () => { $('confirm').hidden = false; $('yes').focus(); });
 $('no').addEventListener('click', () => { $('confirm').hidden = true; $('resetbtn').focus(); });
@@ -456,24 +456,40 @@ function syncedAt() {
   const s = DATA.synced ? Date.parse(DATA.synced) : 0;
   return Math.max(s, lastRow) || Date.parse(DATA.updated);
 }
+function gcGet(path, q) {
+  const site = (DATA.site || 'https://ramiassaad.goatcounter.com').replace(/\/$/, '');
+  return fetch(site + '/api/v0/' + path + (q ? '?' + new URLSearchParams(q) : ''),
+    { headers: { Authorization: 'Bearer ' + DATA.live_key, 'Content-Type': 'application/json' }, cache: 'no-store' })
+    .then(r => { if (r.status === 404) return {}; if (!r.ok) throw new Error(r.status); return r.json(); });
+}
+const resumePaths = () => [...new Set((DATA.rows || []).filter(r => !r[2]).map(r => r[1]))].join(',');
+// When you start from zero, note what GoatCounter has already counted this hour,
+// so visits later in the same hour can be shown live without the earlier ones.
+async function saveBaseline(t) {
+  if (window.SAMPLE || !DATA.live_key || !(DATA.rows || []).length) return;
+  const h = floorHour(t), q = { start: iso(h), end: iso(h), include_paths: resumePaths(), path_by_name: 'true' };
+  try {
+    const total = await gcGet('stats/total', q), refs = await gcGet('stats/toprefs', Object.assign({ limit: 25 }, q));
+    const l = localReset();
+    if (!l || l.t !== t) return;
+    l.base = { h, n: Math.max(0, (total.total || 0) - (total.total_events || 0)),
+      refs: (refs.stats || []).map(x => [source(x.name || '', x.ref_scheme || '').name, x.count || 0]) };
+    localStorage.setItem(LRESET, JSON.stringify(l));
+  } catch (e) {}
+}
 async function fetchLive() {
   LIVE = null; liveMsg = '';
   if (!DATA.live_key || !(DATA.rows || []).length) return;
-  const site = (DATA.site || 'https://ramiassaad.goatcounter.com').replace(/\/$/, '');
-  const get = async (path, q) => {
-    const r = await fetch(site + '/api/v0/' + path + (q ? '?' + new URLSearchParams(q) : ''),
-      { headers: { Authorization: 'Bearer ' + DATA.live_key, 'Content-Type': 'application/json' }, cache: 'no-store' });
-    if (r.status === 404) return {};
-    if (!r.ok) throw new Error(r.status);
-    return r.json();
-  };
+  const get = gcGet;
   try {
-    // Live counts come by the hour. Start where the hourly data stops being complete, and after a
-    // "Start from zero" begin at the next full hour, so nothing from before it creeps in.
+    // Live counts come by the hour. Start where the hourly data stops being complete. After a
+    // "Start from zero", take away what GoatCounter had counted that hour when you pressed it;
+    // on another device, where that count isn't known, begin at the next full hour instead.
     const now = Date.now(), reset = resetAt(), S = floorHour(syncedAt());
-    const start = reset > S ? floorHour(reset) + HOUR : S;
+    const l = localReset(), base = reset > S && l && l.k === 'reset' && Math.abs(l.t - reset) < 3e5 && l.base && l.base.h === floorHour(reset) ? l.base : null;
+    const start = reset > S ? floorHour(reset) + (base ? 0 : HOUR) : S;
     if (start > floorHour(now)) { LIVE = { start, at: now, n: 0, hours: [], refs: [], reset }; return; }
-    const paths = [...new Set(DATA.rows.filter(r => !r[2]).map(r => r[1]))].join(',');
+    const paths = resumePaths();
     const q = { start: iso(start), end: iso(floorHour(now)), include_paths: paths, path_by_name: 'true' };
     const me = await get('me');
     let tzName = me.user && me.user.settings && me.user.settings.timezone;
@@ -486,12 +502,18 @@ async function fetchLive() {
       const local = Date.parse(d.day + 'T00:00:00Z') + h * HOUR;
       hours.push({ t: local - zoneOffset(tzName, local) * 6e4, n: v });
     }));
-    const n = Math.max(0, (total.total || 0) - (total.total_events || 0));
+    let n = Math.max(0, (total.total || 0) - (total.total_events || 0));
+    let refList = (refs.stats || []).map(x => ({ src: source(x.name || '', x.ref_scheme || ''), n: x.count || 0 }));
+    if (base) { // take away what was already counted in the hour you started from zero
+      let left = base.n; n = Math.max(0, n - base.n);
+      hours.sort((a, b) => a.t - b.t).forEach(x => { const d = Math.min(left, x.n); x.n -= d; left -= d; });
+      base.refs.forEach(([name, c]) => { const e = refList.find(x => x.src.name === name); if (e) e.n = Math.max(0, e.n - c); });
+    }
     // if the hourly figures don't add up (they should), trust the total and put the rest in this hour
     const placed = hours.reduce((a, x) => a + x.n, 0);
     if (n > placed) hours.push({ t: floorHour(now), n: n - placed });
     LIVE = { start, at: now, reset, n, hours: hours.filter(x => x.t >= start - HOUR),
-      refs: (refs.stats || []).map(x => ({ src: source(x.name || '', x.ref_scheme || ''), n: x.count || 0 })) };
+      refs: refList };
   } catch (e) {
     liveMsg = 'Couldn’t reach GoatCounter just now, so this shows the last hourly update.';
   }
