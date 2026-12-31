@@ -185,6 +185,8 @@ def label(sess):
 downloads = sorted({r[3]: r for r in new_rows if r[2] and r[1].lstrip("/") == "cv-download" and r[3] not in downloaded_before}.values())
 tagged = [r for r in new_rows if not r[2] and r[6] == "c" and r[3] not in seen_before]
 tagged = list({r[3]: r for r in reversed(tagged)}.values())
+if os.environ.get("TEST_ALERT") == "true":
+    alert("Resume alerts are working", ["This test came from your hourly update on GitHub. Real alerts will look like this."], "white_check_mark")
 if downloads:
     alert("Your CV was downloaded" if len(downloads) == 1 else f"Your CV was downloaded {len(downloads)} times",
           [f"{when_local(r[0])}  {label(r[3])}" for r in downloads[:8]], "page_facing_up")

@@ -655,10 +655,13 @@ $('copytopic').addEventListener('click', async ev => {
 $('testalert').addEventListener('click', async () => {
   $('testmsg').textContent = 'Sending…';
   try {
-    const r = await fetch('https://ntfy.sh/' + TOPIC + '?title=' + encodeURIComponent('Resume alerts are working') + '&tags=white_check_mark',
-      { method: 'POST', body: 'You will get alerts like this when someone downloads your CV or opens a tagged link.' });
+    const url = 'https://ntfy.sh/' + TOPIC + '?title=' + encodeURIComponent('Resume alerts are working') + '&tags=white_check_mark';
+    const body = 'You will get alerts like this when someone downloads your CV or opens a tagged link.';
+    let r;
+    try { r = await fetch(url, { method: 'POST', body }); }
+    catch (e) { await fetch(url, { method: 'POST', body, mode: 'no-cors' }); r = { ok: true }; } // some browsers block reading the answer
     $('testmsg').textContent = r.ok ? 'Sent. Check your phone.' : 'The alert service answered with an error. Try again in a minute.';
-  } catch (e) { $('testmsg').textContent = 'Couldn’t reach the alert service. Check your connection and try again.'; }
+  } catch (e) { $('testmsg').textContent = 'This browser or network blocks the alert service (often an ad blocker or a work network). Your real alerts still work: they are sent from GitHub, not from this browser.'; }
 });
 
 /* ---------- tagged link maker ---------- */

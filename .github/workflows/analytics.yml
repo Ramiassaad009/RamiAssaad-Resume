@@ -9,6 +9,10 @@ on:
         description: "Skip the hourly download of individual opens"
         type: boolean
         default: false
+      test_alert:
+        description: "Send a test phone alert"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -31,6 +35,7 @@ jobs:
           DASH_PASSPHRASE: ${{ secrets.DASH_PASSPHRASE }}
           GOATCOUNTER_LIVE_TOKEN: ${{ secrets.GOATCOUNTER_LIVE_TOKEN }}
           SKIP_EXPORT: ${{ inputs.skip_export }}
+          TEST_ALERT: ${{ inputs.test_alert }}
           GOATCOUNTER_SITE: https://ramiassaad.goatcounter.com
         run: |
           pip install --quiet cryptography
