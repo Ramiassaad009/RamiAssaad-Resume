@@ -205,14 +205,13 @@ td:last-child,th:last-child{text-align:right}
 
     <section class="card" id="alertcard">
       <h2>Phone alerts</h2>
-      <p class="hint">Get a notification when someone downloads your CV or opens one of your tagged links. Alerts come with the hourly update.</p>
+      <p class="hint">Get a notification when someone opens your resume or downloads your CV. GitHub checks every 5 minutes, so alerts usually arrive within 5 to 15 minutes.</p>
       <ol class="steps">
         <li>Install the free <b>ntfy</b> app on your phone, from the App Store or Google Play.</li>
         <li>In the app, tap <b>+</b> and subscribe to this topic name. Keep it private: anyone with the name can see your alerts.
           <div class="out"><code id="topic">…</code><button class="copy" type="button" id="copytopic">Copy</button></div></li>
-        <li>Press <b>Send a test alert</b>. It should reach your phone within a few seconds.</li>
+        <li>To check it works, open your resume on another device or using mobile data, or ask a friend to open it. An alert should arrive within about 15 minutes.</li>
       </ol>
-      <p class="testrow"><button type="button" class="testbtn" id="testalert">Send a test alert</button><span id="testmsg" role="status"></span></p>
     </section>
 
     <p class="foot"><b>Visitors</b> counts each device once per visit: GoatCounter forgets a device after 8 hours, so someone who comes back on another day counts again. <b>Total opens</b> counts every time the page is opened, reloads included. Names, email addresses and companies are never recorded. To know that a company opened your CV, send it a tagged link.</p>
@@ -651,19 +650,6 @@ async function showTopic() {
 }
 $('copytopic').addEventListener('click', async ev => {
   try { await navigator.clipboard.writeText(TOPIC); ev.target.textContent = 'Copied'; } catch (e) { ev.target.textContent = 'Select and copy'; }
-});
-$('testalert').addEventListener('click', async () => {
-  $('testmsg').textContent = 'Sending…';
-  try {
-    const url = 'https://ntfy.sh/' + TOPIC + '?title=' + encodeURIComponent('Resume alerts are working') + '&tags=white_check_mark';
-    const body = 'You will get alerts like this when someone downloads your CV or opens a tagged link.';
-    let r = null;
-    try { r = await fetch(url, { method: 'POST', body }); }
-    catch (e) { try { await fetch(url, { method: 'POST', body, mode: 'no-cors' }); } catch (e2) {} } // last try, without an answer to read
-    $('testmsg').textContent = r && r.ok ? 'Sent. Check your phone.'
-      : r ? 'The alert service answered with an error. Try again in a minute.'
-      : 'This browser couldn’t confirm the test was sent. If nothing arrives within a minute, something on this computer, often an ad blocker or a work network, blocks the alert service. Your real alerts still work, because GitHub sends them.';
-  } catch (e) { $('testmsg').textContent = 'This browser or network blocks the alert service (often an ad blocker or a work network). Your real alerts still work: they are sent from GitHub, not from this browser.'; }
 });
 
 /* ---------- tagged link maker ---------- */

@@ -187,13 +187,7 @@ tagged = [r for r in new_rows if not r[2] and r[6] == "c" and r[3] not in seen_b
 tagged = list({r[3]: r for r in reversed(tagged)}.values())
 if os.environ.get("TEST_ALERT") == "true":
     alert("Resume alerts are working", ["This test came from your hourly update on GitHub. Real alerts will look like this."], "white_check_mark")
-if downloads:
-    alert("Your CV was downloaded" if len(downloads) == 1 else f"Your CV was downloaded {len(downloads)} times",
-          [f"{when_local(r[0])}  {label(r[3])}" for r in downloads[:8]], "page_facing_up")
-if tagged:
-    names = sorted({r[5] for r in tagged})
-    alert(f"{', '.join(names[:3])} opened your resume" if len(names) <= 3 else f"{len(names)} tagged links opened your resume",
-          [f"{when_local(r[0])}  {r[5]}, {where(r[10])}" for r in sorted(tagged)[:8]], "eyes")
+# Visit and download alerts now come from alerts.py every few minutes.
 
 # ---------- save, encrypted ----------
 plain = json.dumps(data, separators=(",", ":"), sort_keys=True).encode()  # "synced" alone is no reason to save
