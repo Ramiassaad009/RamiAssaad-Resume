@@ -154,6 +154,12 @@ td:last-child,th:last-child{text-align:right}
       <details><summary>Show the numbers as a table</summary><div class="scroll"><table id="daytable"></table></div></details>
     </section>
 
+    <section class="card" id="didcard">
+      <h2>What visitors did</h2>
+      <p class="hint" id="didhint">How many visitors downloaded your CV, got in touch, or read down the page.</p>
+      <ol class="list" id="did"></ol>
+    </section>
+
     <div class="grid">
       <section class="card">
         <h2>Where visitors came from</h2>
@@ -181,7 +187,7 @@ td:last-child,th:last-child{text-align:right}
     </section>
 
     <div class="grid">
-      <section class="card"><h2>Countries</h2><ol class="list" id="locations"></ol></section>
+      <section class="card"><h2>Where they are</h2><p class="hint">Country, and the region when GoatCounter records it.</p><ol class="list" id="locations"></ol></section>
       <section class="card"><h2>Screen size</h2><p class="hint">Phones, tablets and computers.</p><ol class="list" id="sizes"></ol></section>
       <section class="card"><h2>Browsers</h2><ol class="list" id="browsers"></ol></section>
       <section class="card"><h2>Operating systems</h2><ol class="list" id="systems"></ol></section>
@@ -323,6 +329,11 @@ function source(ref, scheme) {
 }
 const regionNames = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) { return null; } })();
 const country = c => { c = (c || '').split('-')[0].toUpperCase(); if (!c) return '(unknown)'; try { return (regionNames && regionNames.of(c)) || c; } catch (e) { return c; } };
+const REGIONS = { 'LB-AK': 'Akkar', 'LB-AS': 'North Lebanon', 'LB-BA': 'Beirut', 'LB-BH': 'Baalbek-Hermel', 'LB-BI': 'Beqaa',
+  'LB-JA': 'South Lebanon', 'LB-JL': 'Mount Lebanon', 'LB-NA': 'Nabatieh', 'AE-DU': 'Dubai', 'AE-AZ': 'Abu Dhabi', 'AE-SH': 'Sharjah', 'JO-AM': 'Amman' };
+const place = c => { c = (c || '').toUpperCase(); const r = REGIONS[c]; return !r ? country(c) : c.startsWith('LB-') ? r : r + ', ' + country(c); };
+const ACTIONS = [['cv-download', 'Downloaded your CV'], ['read-experience', 'Read to Experience'], ['read-education', 'Read to Education'],
+  ['read-end', 'Read to the end'], ['contact-email', 'Clicked your email'], ['contact-phone', 'Clicked your phone number'], ['contact-linkedin', 'Opened your LinkedIn']];
 const screenOf = s => { const w = parseFloat(String(s || '').split(/[ ,]+/)[0]); if (!w) return '(unknown)'; return w <= 480 ? 'Phones' : w <= 1024 ? 'Tablets and large phones' : w <= 1440 ? 'Laptops' : 'Large screens'; };
 const noVersion = s => (s || '(unknown)').replace(/\s+[\d._]+$/, '') || '(unknown)';
 function count(list, key) {
@@ -332,9 +343,9 @@ function count(list, key) {
 }
 function list(id, rows, total, opts = {}) {
   const el = $(id);
-  rows = (rows || []).filter(r => r.n > 0).slice(0, opts.max || 8);
+  rows = (rows || []).filter(r => r.n > 0 || opts.keepZero).slice(0, opts.max || 8);
   if (!rows.length) { el.innerHTML = opts.empty === '' ? '' : `<li class="empty" style="display:block;border:0">${esc(opts.empty || 'No visits in this period yet.')}</li>`; return; }
-  const top = Math.max(...rows.map(r => r.n));
+  const top = opts.byTotal ? Math.max(1, total) : Math.max(...rows.map(r => r.n));
   el.innerHTML = rows.map(r => {
     const pct = total ? Math.round(r.n / total * 100) : 0;
     return `<li><span class="nm" title="${esc(r.name)}">${esc(r.name)}${r.kind === 'c' ? '<span class="tag">Tagged link</span>' : ''}</span>` +
@@ -396,6 +407,9 @@ function viewFromRows(n, reset, live) {
     .sort((a, b) => a.t - b.t);
   const firstOf = list => { const m = new Map(); list.forEach(r => { if (!m.has(r.s)) m.set(r.s, r); }); return [...m.values()]; };
   const cur = rows.filter(r => r.d >= startDay && r.t >= reset);
+  const acts = (DATA.rows || []).filter(r => r[2]).map(r => ({ t: Date.parse(r[0]), s: r[3] || r[0], p: String(r[1]).replace(/^\//, '') }))
+    .filter(r => dayKey.format(r.t) >= startDay && r.t >= reset);
+  const did = ACTIONS.map(([key, name]) => ({ name, key, n: new Set(acts.filter(a => a.p === key).map(a => a.s)).size }));
   const all = firstOf(cur);                              // countries, devices: every visitor of the hourly data
   const before = live ? cur.filter(r => r.t < live.start) : cur;
   const vis = firstOf(before);                           // visitors up to the live part
@@ -425,7 +439,7 @@ function viewFromRows(n, reset, live) {
   const dir = toprefs.find(x => x.name === DIRECT);
   if (dir) { dir.n = new Set(before.filter(r => !linked.has(r.s) && source(r.ref, r.scheme).name === DIRECT).map(r => r.s)).size + (live ? live.refs.filter(x => x.src.name === DIRECT).reduce((a, x) => a + x.n, 0) : 0); }
   return { total: vis.length + liveN, opens: cur.length, prev, days, hours, srcTotal: toprefs.reduce((s, x) => s + x.n, 0), listTotal: all.length,
-    toprefs: toprefs.filter(x => x.n > 0).sort((a, b) => b.n - a.n), locations: count(all, r => country(r.loc)), sizes: count(all, r => screenOf(r.size)),
+    toprefs: toprefs.filter(x => x.n > 0).sort((a, b) => b.n - a.n), did, locations: count(all, r => place(r.loc)), sizes: count(all, r => screenOf(r.size)),
     browsers: count(all, r => noVersion(r.browser)), systems: count(all, r => noVersion(r.system)), today };
 }
 function viewFromRanges(n) {
@@ -532,7 +546,7 @@ function render() {
   const hhmm = t => new Date(t).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });
   v.syncedAt = syncedAt();
   $('updated').textContent = live
-    ? `Visitors are live as of ${hhmm(live.at)}. Total opens, countries and devices are from the hourly update at ${hhmm(v.syncedAt)}.`
+    ? `Visitors are live as of ${hhmm(live.at)}. Opens, what visitors did, places and devices are from the hourly update at ${hhmm(v.syncedAt)}.`
     : (liveMsg || 'Visitors to your resume website. Checked every hour; last new visit ' + ago(DATA.updated) + '.');
   // After "Start from zero" the same button brings older visits back; the date sits under Visitors.
   $('resetbtn').hidden = !rowsMode;
@@ -553,7 +567,8 @@ function render() {
   if (v.opens != null) kp.push(['Total opens', fmtN(v.opens), `<span class="note">${live ? 'as of the ' + hhmm(v.syncedAt) + ' update' : v.total ? (v.opens / v.total).toFixed(1) + ' opens per visitor' : 'every time the page is opened'}</span>`]);
   else kp.push(['Busiest day', best ? dLabel(best.day, { weekday: 'short' }) : '–', best ? `<span class="note">${ppl(best.n)}</span>` : '<span class="note">no visits yet</span>']);
   kp.push(['Top source', firstRef ? esc(firstRef.name === DIRECT ? 'Direct' : firstRef.name) : '–', firstRef ? `<span class="note">${ppl(firstRef.n)}</span>` : '']);
-  kp.push(['Top country', firstLoc ? esc(firstLoc.name) : '–', firstLoc ? `<span class="note">${ppl(firstLoc.n)}</span>` : '']);
+  if (v.did) { const cv = v.did[0].n; kp.push(['Downloaded your CV', fmtN(cv), `<span class="note">${v.listTotal ? Math.round(cv / v.listTotal * 100) + '% of visitors' : 'no visitors yet'}</span>`]); }
+  else kp.push(['Top country', firstLoc ? esc(firstLoc.name) : '–', firstLoc ? `<span class="note">${ppl(firstLoc.n)}</span>` : '']);
   $('kpis').innerHTML = kp.map(([t, val, s]) => `<div class="kpi"><dt>${t}</dt><dd>${val}${s}</dd></div>`).join('');
 
   let pts;
@@ -578,6 +593,13 @@ function render() {
   const T = v.total;
   list('toprefs', v.toprefs, v.srcTotal || T, { empty: reset ? 'No visits since ' + when(reset) + '.' : 'No visits in this period yet. Share your resume link to start seeing sources.' });
   list('campaigns', (v.toprefs || []).filter(x => x.kind === 'c'), v.srcTotal || T, { empty: '' });
+  $('didcard').hidden = !v.did;
+  if (v.did) {
+    const any = v.did.some(x => x.n);
+    $('did').innerHTML = '';
+    if (any) { list('did', v.did.map(x => ({ name: x.name, n: x.n })), v.listTotal || T, { max: 10, keepZero: true, byTotal: true }); }
+    else $('did').innerHTML = `<li class="empty" style="display:block;border:0">${reset ? 'Nothing since ' + esc(when(reset)) + '. New actions show here after the hourly update.' : 'Nothing yet. Downloads, contact clicks and reading are recorded from 31 Dec 2026, and show here after the hourly update.'}</li>`;
+  }
   list('locations', v.locations, v.listTotal || T);
   list('sizes', v.sizes, v.listTotal || T);
   list('browsers', v.browsers, v.listTotal || T);

@@ -763,5 +763,41 @@ html:not(.anim) .mtrack{flex-wrap:wrap;flex:1;row-gap:1rem}
 })();
 </script>
 <script data-goatcounter="https://ramiassaad.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+/* What visitors do on the page, sent to GoatCounter as events (no personal data):
+   CV downloads, contact clicks, and how far down the page people read. */
+(function () {
+  var sent = {}, waiting = [];
+  function send(path, title) {
+    if (sent[path]) return; sent[path] = 1;
+    var go = function () { window.goatcounter.count({ path: path, title: title, event: true }); };
+    if (window.goatcounter && window.goatcounter.count) go(); else waiting.push(go);
+  }
+  window.addEventListener('load', function () {
+    var tries = 0, t = setInterval(function () {
+      if (window.goatcounter && window.goatcounter.count) { clearInterval(t); while (waiting.length) waiting.shift()(); }
+      else if (++tries > 40) clearInterval(t);
+    }, 250);
+  });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+    var h = a.getAttribute('href');
+    if (/\.pdf($|[?#])/i.test(h)) send('cv-download', 'Downloaded CV');
+    else if (/^mailto:/i.test(h)) send('contact-email', 'Clicked email');
+    else if (/^tel:/i.test(h)) send('contact-phone', 'Clicked phone');
+    else if (/linkedin\.com/i.test(h)) send('contact-linkedin', 'Opened LinkedIn');
+  }, true);
+  if (!('IntersectionObserver' in window)) return;
+  var marks = [['experience', 'read-experience', 'Read to Experience'], ['education', 'read-education', 'Read to Education'], ['contact', 'read-end', 'Read to the end']];
+  // sections count once their top passes 60% of the screen; the footer once a third of it shows
+  var seen = function (es, o) {
+    es.forEach(function (en) { if (!en.isIntersecting) return; var m = en.target._mark; send(m[1], m[2]); o.unobserve(en.target); });
+  };
+  var mid = new IntersectionObserver(seen, { rootMargin: '0px 0px -40% 0px' });
+  var end = new IntersectionObserver(seen, { threshold: 0.3 });
+  marks.forEach(function (m) { var el = document.getElementById(m[0]); if (el) { el._mark = m; (m[0] === 'contact' ? end : mid).observe(el); } });
+})();
+</script>
+
 </body>
 </html>
