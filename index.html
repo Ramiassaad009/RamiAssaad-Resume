@@ -762,7 +762,23 @@ html:not(.anim) .mtrack{flex-wrap:wrap;flex:1;row-gap:1rem}
   }
 })();
 </script>
-<script data-goatcounter="https://ramiassaad.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+/* Visit counter. Counts with GoatCounter directly; if this browser blocks GoatCounter, it counts
+   through the site's own Cloudflare relay instead. Add ?relay to the address to test the relay. */
+(function () {
+  var DIRECT = 'https://ramiassaad.goatcounter.com/count', RELAY = 'https://rami-cv.ramiassad009.workers.dev/v', done = false;
+  function start(endpoint) {
+    if (done) return; done = true;
+    var s = document.createElement('script');
+    s.async = true; s.src = 'assets/v.js'; s.setAttribute('data-goatcounter', endpoint);
+    document.head.appendChild(s);
+  }
+  if (/[?&]relay\b/.test(location.search)) { start(RELAY); return; }
+  var wait = setTimeout(function () { start(RELAY); }, 3000);
+  fetch('https://gc.zgo.at/count.js', { mode: 'no-cors', cache: 'force-cache' })
+    .then(function () { clearTimeout(wait); start(DIRECT); }, function () { clearTimeout(wait); start(RELAY); });
+})();
+</script>
 <script>
 /* What visitors do on the page, sent to GoatCounter as events (no personal data):
    CV downloads, contact clicks, and how far down the page people read. */
